@@ -29,8 +29,8 @@ export function AdminDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-medium text-slate-900">Admin operations</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="text-2xl font-medium text-slate-900 dark:text-slate-100">Admin operations</h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             Platform metrics, verification queue, and safety moderation.
           </p>
         </div>
@@ -40,12 +40,12 @@ export function AdminDashboardPage() {
       </div>
 
       {(stats.active_sos_alerts > 0 || stats.open_reports > 0) && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-red-200 bg-red-50/70 p-4 text-sm text-red-900">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-red-200 bg-red-50/70 p-4 text-sm text-red-900 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200">
           <div className="tabular">
             <strong className="font-medium">Attention required:</strong> {stats.active_sos_alerts} active SOS alert(s) and{" "}
             {stats.open_reports} open report(s).
           </div>
-          <Link to="/admin/reports" className="rounded-[8px] bg-red-600 px-3.5 py-1.5 text-xs font-medium text-white">
+          <Link to="/admin/reports" className="rounded-[8px] bg-red-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-red-700">
             Open safety queue
           </Link>
         </div>
@@ -56,13 +56,13 @@ export function AdminDashboardPage() {
           <Link
             key={c.label}
             to={c.to}
-            className="card p-5 transition-colors duration-150 ease-calm hover:border-slate-900/20"
+            className="card p-5 transition-colors duration-150 ease-calm hover:border-slate-900/20 dark:hover:border-slate-700"
           >
-            <div className="flex items-center justify-between text-slate-500">
+            <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
               <span className="text-xs font-medium">{c.label}</span>
               {c.icon}
             </div>
-            <p className="mt-3 font-mono text-[28px] font-medium leading-none text-slate-900 tabular">
+            <p className="mt-3 font-mono text-[28px] font-medium leading-none text-slate-900 tabular dark:text-slate-100">
               {c.value}
             </p>
           </Link>

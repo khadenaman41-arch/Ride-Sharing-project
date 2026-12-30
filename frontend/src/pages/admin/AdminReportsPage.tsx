@@ -28,12 +28,12 @@ export function AdminReportsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-navy-800">Reports & SOS Safety Queue</h1>
-        <p className="text-sm text-slate-600">Investigate user complaints, ride flags, and SOS safety alerts.</p>
+        <h1 className="text-2xl font-bold text-navy-800 dark:text-slate-100">Reports & SOS Safety Queue</h1>
+        <p className="text-sm text-slate-600 dark:text-slate-400">Investigate user complaints, ride flags, and SOS safety alerts.</p>
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-bold text-red-700">SOS Alerts ({data.sosAlerts.length})</h2>
+        <h2 className="text-lg font-bold text-red-700 dark:text-red-400">SOS Alerts ({data.sosAlerts.length})</h2>
         {data.sosAlerts.length === 0 ? (
           <EmptyState title="No SOS alerts" description="No emergency SOS events have been logged." />
         ) : (
@@ -42,11 +42,11 @@ export function AdminReportsPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <StatusPill status={s.status} />
-                  <span className="text-xs text-slate-500">{formatDateTime(s.created_at)}</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">{formatDateTime(s.created_at)}</span>
                 </div>
-                <p className="mt-1 text-sm font-medium text-slate-900">{s.note || "SOS triggered"}</p>
+                <p className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">{s.note || "SOS triggered"}</p>
                 {s.latitude != null && s.longitude != null && (
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Coords: {s.latitude}, {s.longitude}
                   </p>
                 )}
@@ -79,7 +79,7 @@ export function AdminReportsPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-bold text-navy-800">User & Ride Reports ({data.reports.length})</h2>
+        <h2 className="text-lg font-bold text-navy-800 dark:text-slate-100">User & Ride Reports ({data.reports.length})</h2>
         {data.reports.length === 0 ? (
           <EmptyState title="No reports submitted" description="All clear — zero pending complaints." />
         ) : (
@@ -88,11 +88,11 @@ export function AdminReportsPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <StatusPill status={r.status} />
-                  <span className="text-xs font-semibold uppercase text-slate-500">{r.target_type}</span>
-                  <span className="text-xs text-slate-400">{formatDateTime(r.created_at)}</span>
+                  <span className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{r.target_type}</span>
+                  <span className="text-xs text-slate-400 dark:text-slate-500">{formatDateTime(r.created_at)}</span>
                 </div>
-                <p className="mt-1 font-semibold text-slate-900">{r.reason}</p>
-                {r.details && <p className="text-xs text-slate-600">{r.details}</p>}
+                <p className="mt-1 font-semibold text-slate-900 dark:text-slate-100">{r.reason}</p>
+                {r.details && <p className="text-xs text-slate-600 dark:text-slate-400">{r.details}</p>}
               </div>
               {["open", "under_review"].includes(r.status) && (
                 <div className="flex gap-2">

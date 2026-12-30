@@ -62,26 +62,26 @@ function RideRequestsPanel({ rideId }: { rideId: string }) {
     }
   };
 
-  if (isLoading) return <p className="text-xs text-slate-500">Loading booking requests...</p>;
-  if (bookings.length === 0) return <p className="text-xs text-slate-500">No booking requests yet.</p>;
+  if (isLoading) return <p className="text-xs text-slate-500 dark:text-slate-400">Loading booking requests...</p>;
+  if (bookings.length === 0) return <p className="text-xs text-slate-500 dark:text-slate-400">No booking requests yet.</p>;
 
   return (
-    <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
-      <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500">Passenger Requests</h4>
+    <div className="mt-4 space-y-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+      <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Passenger Requests</h4>
       {bookings.map((b: any) => (
-        <div key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3.5 text-sm">
+        <div key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3.5 text-sm dark:bg-slate-800/60">
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-slate-900">{b.passenger?.full_name ?? "Passenger"}</span>
+              <span className="font-semibold text-slate-900 dark:text-slate-100">{b.passenger?.full_name ?? "Passenger"}</span>
               <VerifiedBadge verified={b.passenger?.verification_status === "verified"} />
               <StatusPill status={b.status} />
             </div>
-            <p className="mt-1 text-xs text-slate-600">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
               {b.seats_requested} seat(s) · {formatINR(b.total_amount)}
               {b.pickup_note ? ` · Note: "${b.pickup_note}"` : ""}
             </p>
             {contactMap[b.id] && (
-              <p className="mt-1 text-xs font-semibold text-emerald-700">
+              <p className="mt-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                 Passenger Mobile: {contactMap[b.id]}
               </p>
             )}
@@ -108,7 +108,7 @@ function RideRequestsPanel({ rideId }: { rideId: string }) {
                       reason: "Seats unavailable for this segment",
                     })
                   }
-                  className="btn-outline py-1.5 text-xs text-red-600"
+                  className="btn-outline py-1.5 text-xs text-red-600 dark:text-red-400"
                 >
                   <X className="h-3.5 w-3.5" /> Reject
                 </button>
@@ -124,7 +124,7 @@ function RideRequestsPanel({ rideId }: { rideId: string }) {
                   Chat
                 </Link>
                 {b.otp_verified_at ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
                     <CheckCircle2 className="h-3.5 w-3.5" /> OTP Verified
                   </span>
                 ) : (
@@ -192,8 +192,8 @@ export function PublishedRidesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-navy-800">My Published Rides</h1>
-          <p className="text-sm text-slate-600">Review booking requests, verify pickup OTPs, and manage trips.</p>
+          <h1 className="text-2xl font-bold text-navy-800 dark:text-slate-100">My Published Rides</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400">Review booking requests, verify pickup OTPs, and manage trips.</p>
         </div>
         <Link to="/dashboard/offer-ride" className="btn-secondary">
           Offer New Ride
@@ -220,12 +220,12 @@ export function PublishedRidesPage() {
                 <div>
                   <div className="flex items-center gap-2.5">
                     <StatusPill status={r.status} />
-                    <span className="text-xs text-slate-500">{formatDateTime(r.departure_at)}</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">{formatDateTime(r.departure_at)}</span>
                   </div>
-                  <h2 className="mt-2 text-lg font-bold text-navy-800">
+                  <h2 className="mt-2 text-lg font-bold text-navy-800 dark:text-slate-100">
                     {r.origin_name} → {r.destination_name}
                   </h2>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
                     Pickup: {r.pickup_location} · {r.available_seats}/{r.total_seats} seats open ·{" "}
                     {formatINR(r.price_per_seat)}/seat
                   </p>
@@ -244,7 +244,7 @@ export function PublishedRidesPage() {
                       <button
                         type="button"
                         onClick={() => setCancellingId(r.id)}
-                        className="btn-outline py-1.5 text-xs text-red-600"
+                        className="btn-outline py-1.5 text-xs text-red-600 dark:text-red-400"
                       >
                         <XCircle className="h-3.5 w-3.5" /> Cancel Ride
                       </button>
@@ -254,7 +254,7 @@ export function PublishedRidesPage() {
               </div>
 
               {cancellingId === r.id && (
-                <div className="mt-3 flex flex-wrap gap-2 rounded-xl border border-red-200 bg-red-50 p-3">
+                <div className="mt-3 flex flex-wrap gap-2 rounded-xl border border-red-200 bg-red-50 p-3 dark:border-red-900/60 dark:bg-red-950/40">
                   <input
                     type="text"
                     value={cancelReason}

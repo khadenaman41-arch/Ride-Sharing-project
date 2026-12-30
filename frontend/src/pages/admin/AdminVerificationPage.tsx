@@ -47,15 +47,15 @@ export function AdminVerificationPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-navy-800">Verification Queue</h1>
-        <p className="text-sm text-slate-600">
+        <h1 className="text-2xl font-bold text-navy-800 dark:text-slate-100">Verification Queue</h1>
+        <p className="text-sm text-slate-600 dark:text-slate-400">
           Review member identity readiness, vehicles, and private RC/Insurance/DL documents.
         </p>
       </div>
 
       {/* Vehicles */}
       <section className="space-y-3">
-        <h2 className="text-lg font-bold text-navy-800">Pending Vehicles ({data.vehicles.length})</h2>
+        <h2 className="text-lg font-bold text-navy-800 dark:text-slate-100">Pending Vehicles ({data.vehicles.length})</h2>
         {data.vehicles.length === 0 ? (
           <EmptyState title="No pending vehicles" description="All submitted vehicles have been reviewed." />
         ) : (
@@ -63,12 +63,12 @@ export function AdminVerificationPage() {
             <div key={v.id} className="card flex flex-wrap items-center justify-between gap-4 p-5">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-navy-800">
+                  <span className="font-bold text-navy-800 dark:text-slate-100">
                     {v.manufacturer} {v.model} ({v.vehicle_type.toUpperCase()})
                   </span>
                   <StatusPill status={v.verification_status} />
                 </div>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   Reg: {v.registration_number} · Owner: {v.profiles?.full_name} ({v.profiles?.email})
                 </p>
               </div>
@@ -92,7 +92,7 @@ export function AdminVerificationPage() {
                       notes: "Please re-upload clear RC and Insurance documents",
                     })
                   }
-                  className="btn-outline py-1.5 text-xs text-red-600"
+                  className="btn-outline py-1.5 text-xs text-red-600 dark:text-red-400"
                 >
                   <X className="h-3.5 w-3.5" /> Reject
                 </button>
@@ -104,14 +104,14 @@ export function AdminVerificationPage() {
 
       {/* Vehicle Documents */}
       <section className="space-y-3">
-        <h2 className="text-lg font-bold text-navy-800">
+        <h2 className="text-lg font-bold text-navy-800 dark:text-slate-100">
           Pending Vehicle Documents ({data.documents.length})
         </h2>
         {data.documents.map((doc) => (
           <div key={doc.id} className="card flex flex-wrap items-center justify-between gap-4 p-4 text-sm">
             <div>
-              <span className="font-bold uppercase text-navy-800">{doc.doc_type}</span>
-              <p className="text-xs text-slate-500">Vehicle ID: {doc.vehicle_id}</p>
+              <span className="font-bold uppercase text-navy-800 dark:text-slate-100">{doc.doc_type}</span>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Vehicle ID: {doc.vehicle_id}</p>
             </div>
             <div className="flex gap-2">
               <button
@@ -140,7 +140,7 @@ export function AdminVerificationPage() {
                     notes: "Document unreadable or expired",
                   })
                 }
-                className="btn-outline py-1.5 text-xs text-red-600"
+                className="btn-outline py-1.5 text-xs text-red-600 dark:text-red-400"
               >
                 Reject
               </button>
@@ -151,15 +151,15 @@ export function AdminVerificationPage() {
 
       {/* Profiles */}
       <section className="space-y-3">
-        <h2 className="text-lg font-bold text-navy-800">Unverified / Pending Profiles ({data.profiles.length})</h2>
+        <h2 className="text-lg font-bold text-navy-800 dark:text-slate-100">Unverified / Pending Profiles ({data.profiles.length})</h2>
         {data.profiles.map((p) => (
           <div key={p.id} className="card flex flex-wrap items-center justify-between gap-4 p-4 text-sm">
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-900">{p.full_name}</span>
+                <span className="font-bold text-slate-900 dark:text-slate-100">{p.full_name}</span>
                 <StatusPill status={p.verification_status} />
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {p.email} · Phone: {p.phone ?? "—"} ({p.phone_verified ? "OTP Verified" : "Unverified"})
               </p>
             </div>
@@ -183,7 +183,7 @@ export function AdminVerificationPage() {
                     notes: "Complete mobile verification and profile details",
                   })
                 }
-                className="btn-outline py-1.5 text-xs text-red-600"
+                className="btn-outline py-1.5 text-xs text-red-600 dark:text-red-400"
               >
                 Reject
               </button>

@@ -27,16 +27,16 @@ export function ReviewsPage() {
     <div className="space-y-6">
       <div className="card flex flex-wrap items-center justify-between gap-4 p-6">
         <div>
-          <h1 className="text-2xl font-bold text-navy-800">My Reviews & Ratings</h1>
-          <p className="text-sm text-slate-600">Feedback from completed journeys on SafarSaathi.</p>
+          <h1 className="text-2xl font-bold text-navy-800 dark:text-slate-100">My Reviews & Ratings</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400">Feedback from completed journeys on SafarSaathi.</p>
         </div>
-        <div className="flex items-center gap-2 rounded-2xl bg-amber-50 px-4 py-2.5">
+        <div className="flex items-center gap-2 rounded-2xl bg-amber-50 px-4 py-2.5 dark:bg-amber-950/50">
           <Star className="h-6 w-6 fill-amber-400 text-amber-400" />
           <div>
-            <p className="text-xl font-extrabold text-navy-800">
+            <p className="text-xl font-extrabold text-navy-800 dark:text-slate-100">
               {Number(profile?.average_rating ?? 0).toFixed(1)} / 5.0
             </p>
-            <p className="text-xs text-slate-600">{profile?.total_reviews ?? 0} total review(s)</p>
+            <p className="text-xs text-slate-600 dark:text-slate-400">{profile?.total_reviews ?? 0} total review(s)</p>
           </div>
         </div>
       </div>
@@ -54,13 +54,13 @@ export function ReviewsPage() {
           {received.map((rev) => (
             <div key={rev.id} className="card p-5">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1 font-bold text-amber-600">
+                <div className="flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400">
                   <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
                   {rev.rating} / 5
                 </div>
-                <span className="text-xs text-slate-400">{formatDateOnly(rev.created_at)}</span>
+                <span className="text-xs text-slate-400 dark:text-slate-500">{formatDateOnly(rev.created_at)}</span>
               </div>
-              <p className="mt-2 text-sm text-slate-700">{rev.comment || "No written comment."}</p>
+              <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">{rev.comment || "No written comment."}</p>
             </div>
           ))}
         </div>

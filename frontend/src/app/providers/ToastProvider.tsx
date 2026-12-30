@@ -40,19 +40,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={item.id}
             role="status"
-            className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-lg"
+            className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/40"
           >
-            {item.variant === "success" && <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />}
-            {item.variant === "error" && <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />}
-            {item.variant === "info" && <Info className="mt-0.5 h-5 w-5 shrink-0 text-navy-600" />}
+            {item.variant === "success" && <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />}
+            {item.variant === "error" && <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />}
+            {item.variant === "info" && <Info className="mt-0.5 h-5 w-5 shrink-0 text-navy-600 dark:text-navy-300" />}
             <div className="flex-1 text-sm">
-              <p className="font-semibold text-slate-900">{item.title}</p>
-              {item.description && <p className="mt-0.5 text-slate-600">{item.description}</p>}
+              <p className="font-semibold text-slate-900 dark:text-slate-100">{item.title}</p>
+              {item.description && <p className="mt-0.5 text-slate-600 dark:text-slate-400">{item.description}</p>}
             </div>
             <button
               type="button"
               onClick={() => dismiss(item.id)}
-              className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               aria-label="Dismiss notification"
             >
               <X className="h-4 w-4" />

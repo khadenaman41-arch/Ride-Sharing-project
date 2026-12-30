@@ -115,21 +115,21 @@ export function MessagesPage() {
   return (
     <div className="card grid min-h-[540px] overflow-hidden md:grid-cols-3">
       {/* Conversation List */}
-      <div className="border-r border-slate-200 bg-slate-50/70">
-        <div className="border-b border-slate-200 p-4 font-bold text-navy-800">Conversations</div>
-        <div className="divide-y divide-slate-100">
+      <div className="border-r border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-950/40">
+        <div className="border-b border-slate-200 p-4 font-bold text-navy-800 dark:border-slate-800 dark:text-slate-100">Conversations</div>
+        <div className="divide-y divide-slate-100 dark:divide-slate-800">
           {conversations.map((c: any) => (
             <button
               key={c.id}
               type="button"
               onClick={() => setSelectedConvId(c.id)}
               className={cn(
-                "w-full p-4 text-left transition hover:bg-white",
-                c.id === selectedConvId && "bg-white border-l-4 border-navy-700",
+                "w-full p-4 text-left transition hover:bg-white dark:hover:bg-slate-800/70",
+                c.id === selectedConvId && "border-l-4 border-navy-700 bg-white dark:border-navy-400 dark:bg-slate-800/90",
               )}
             >
-              <p className="font-semibold text-slate-900">{c.other_user?.full_name ?? "Co-Traveller"}</p>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="font-semibold text-slate-900 dark:text-slate-100">{c.other_user?.full_name ?? "Co-Traveller"}</p>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                 {c.rides?.origin_name} → {c.rides?.destination_name}
               </p>
             </button>
@@ -139,17 +139,17 @@ export function MessagesPage() {
 
       {/* Chat Pane */}
       <div className="flex flex-col md:col-span-2">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
           <div>
-            <p className="font-bold text-navy-800">{activeConv?.other_user?.full_name ?? "Chat"}</p>
-            <p className="text-xs text-slate-500">
+            <p className="font-bold text-navy-800 dark:text-slate-100">{activeConv?.other_user?.full_name ?? "Chat"}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               {activeConv?.rides?.origin_name} → {activeConv?.rides?.destination_name}
             </p>
           </div>
           <button
             type="button"
             onClick={handleBlockOther}
-            className="btn-outline py-1.5 text-xs text-red-600"
+            className="btn-outline py-1.5 text-xs text-red-600 dark:text-red-400"
           >
             <ShieldBan className="h-3.5 w-3.5" /> Block User
           </button>
@@ -163,18 +163,18 @@ export function MessagesPage() {
                 <div
                   className={cn(
                     "max-w-[78%] rounded-2xl px-4 py-2.5 text-sm shadow-sm",
-                    mine ? "bg-navy-700 text-white" : "bg-slate-100 text-slate-900",
+                    mine ? "bg-navy-700 text-white dark:bg-navy-500" : "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100",
                   )}
                 >
                   <p>{m.body}</p>
                   <div
                     className={cn(
                       "mt-1 flex items-center justify-end gap-1 text-[10px]",
-                      mine ? "text-slate-300" : "text-slate-500",
+                      mine ? "text-slate-300 dark:text-slate-200" : "text-slate-500 dark:text-slate-400",
                     )}
                   >
                     <span>{formatTimeOnly(m.created_at)}</span>
-                    {mine && <CheckCheck className={cn("h-3 w-3", m.read_at ? "text-emerald-400" : "text-slate-400")} />}
+                    {mine && <CheckCheck className={cn("h-3 w-3", m.read_at ? "text-emerald-400" : "text-slate-400 dark:text-slate-300")} />}
                   </div>
                 </div>
               </div>
@@ -182,7 +182,7 @@ export function MessagesPage() {
           })}
         </div>
 
-        <form onSubmit={handleSend} className="flex gap-2 border-t border-slate-200 p-4">
+        <form onSubmit={handleSend} className="flex gap-2 border-t border-slate-200 p-4 dark:border-slate-800">
           <input
             type="text"
             value={draft}

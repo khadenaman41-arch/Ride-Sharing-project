@@ -189,21 +189,21 @@ export function ProfilePage() {
   return (
     <div className="space-y-6">
       <div className="card p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 dark:border-slate-800">
           <div className="flex items-center gap-4">
             {profile?.avatar_url ? (
               <img src={profile.avatar_url} alt={profile.full_name} className="h-16 w-16 rounded-full object-cover" />
             ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-navy-100 text-xl font-bold text-navy-700">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-navy-100 text-xl font-bold text-navy-700 dark:bg-navy-900 dark:text-navy-200">
                 {profile?.full_name?.charAt(0) ?? "U"}
               </div>
             )}
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold text-navy-800">{profile?.full_name}</h1>
+                <h1 className="text-xl font-bold text-navy-800 dark:text-slate-100">{profile?.full_name}</h1>
                 {profile && <StatusPill status={profile.verification_status} />}
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {profile?.email} · Email {profile?.email_verified ? "Verified" : "Unverified"} · Mobile{" "}
                 {profile?.phone_verified ? "Verified" : "Unverified"}
               </p>
@@ -220,17 +220,17 @@ export function ProfilePage() {
         <form onSubmit={handleSubmit(onSaveProfile)} className="mt-6 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-slate-700">Full Name</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Full Name</label>
               <input {...register("full_name")} className="input-field mt-1" />
-              {errors.full_name && <p className="mt-1 text-xs text-red-600">{errors.full_name.message}</p>}
+              {errors.full_name && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.full_name.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700">City</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">City</label>
               <input {...register("city")} className="input-field mt-1" />
-              {errors.city && <p className="mt-1 text-xs text-red-600">{errors.city.message}</p>}
+              {errors.city && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.city.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700">Gender (Optional)</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Gender (Optional)</label>
               <select {...register("gender")} className="input-field mt-1">
                 <option value="">Prefer not to specify</option>
                 <option value="male">Male</option>
@@ -240,17 +240,17 @@ export function ProfilePage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700">Date of Birth (18+)</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Date of Birth (18+)</label>
               <input type="date" {...register("date_of_birth")} className="input-field mt-1" />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">Mobile Number</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Mobile Number</label>
             <div className="mt-1 flex flex-wrap gap-2">
               <input {...register("phone")} className="input-field flex-1" placeholder="+919876543210" />
               {profile?.phone_verified ? (
-                <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-50 px-3 text-xs font-semibold text-emerald-700">
+                <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                   <CheckCircle2 className="h-4 w-4" /> Verified
                 </span>
               ) : (
@@ -259,11 +259,11 @@ export function ProfilePage() {
                 </button>
               )}
             </div>
-            {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone.message}</p>}
+            {errors.phone && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.phone.message}</p>}
           </div>
 
           {otpSent && (
-            <div className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-3">
+            <div className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
               <input
                 type="text"
                 maxLength={6}
@@ -279,7 +279,7 @@ export function ProfilePage() {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">Travel Bio</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Travel Bio</label>
             <textarea rows={3} {...register("bio")} className="input-field mt-1" placeholder="Frequent Indore–Bhopal traveller..." />
           </div>
 
@@ -289,7 +289,7 @@ export function ProfilePage() {
             </button>
             {profile?.verification_status !== "verified" && (
               <button type="button" onClick={handleRequestProfileVerification} className="btn-outline">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" /> Verification Status Info
+                <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> Verification Status Info
               </button>
             )}
           </div>
@@ -298,23 +298,23 @@ export function ProfilePage() {
 
       {/* Emergency Contacts */}
       <div className="card p-6">
-        <h2 className="text-lg font-bold text-navy-800">Emergency Contacts</h2>
-        <p className="mt-1 text-xs text-slate-600">
+        <h2 className="text-lg font-bold text-navy-800 dark:text-slate-100">Emergency Contacts</h2>
+        <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
           Saved trusted contacts used during Trip Sharing and Safety SOS alerts.
         </p>
 
         <div className="mt-4 space-y-2">
           {contacts.map((c) => (
-            <div key={c.id} className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-sm">
+            <div key={c.id} className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-sm dark:border-slate-700">
               <div>
-                <span className="font-semibold text-slate-900">{c.name}</span>{" "}
-                <span className="text-xs text-slate-500">({c.relationship})</span>
-                <p className="text-xs text-slate-600">{c.phone}</p>
+                <span className="font-semibold text-slate-900 dark:text-slate-100">{c.name}</span>{" "}
+                <span className="text-xs text-slate-500 dark:text-slate-400">({c.relationship})</span>
+                <p className="text-xs text-slate-600 dark:text-slate-400">{c.phone}</p>
               </div>
               <button
                 type="button"
                 onClick={() => handleDeleteContact(c.id)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/60 dark:hover:text-red-400"
               >
                 <Trash2 className="h-4 w-4" />
               </button>

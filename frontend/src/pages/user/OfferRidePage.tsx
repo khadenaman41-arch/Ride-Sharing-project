@@ -411,24 +411,24 @@ export function OfferRidePage() {
     return (
       <div className="card p-8 text-center">
         <AlertCircle className="mx-auto h-10 w-10 text-amber-500" />
-        <h1 className="mt-3 text-xl font-bold text-navy-800">Verification Required to Publish Rides</h1>
-        <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
+        <h1 className="mt-3 text-xl font-bold text-navy-800 dark:text-slate-100">Verification Required to Publish Rides</h1>
+        <p className="mx-auto mt-2 max-w-md text-sm text-slate-600 dark:text-slate-400">
           For rider safety, only verified members with an admin-verified bike or car can publish journeys on SafarSaathi.
         </p>
 
         <div className="mx-auto mt-5 max-w-md space-y-2 text-left text-sm">
-          <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5">
-            <span>1. Profile Verification</span>
-            <span className={cn("font-semibold", isProfileVerified ? "text-emerald-700" : "text-amber-600")}>
+          <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5 dark:bg-slate-800/60">
+            <span className="text-slate-700 dark:text-slate-300">1. Profile Verification</span>
+            <span className={cn("font-semibold", isProfileVerified ? "text-emerald-700 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400")}>
               {isProfileVerified ? "Verified" : profile?.verification_status ?? "Pending"}
             </span>
           </div>
-          <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5">
-            <span>2. Verified Bike or Car</span>
+          <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5 dark:bg-slate-800/60">
+            <span className="text-slate-700 dark:text-slate-300">2. Verified Bike or Car</span>
             <span
               className={cn(
                 "font-semibold",
-                verifiedVehicles.length > 0 ? "text-emerald-700" : "text-amber-600",
+                verifiedVehicles.length > 0 ? "text-emerald-700 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400",
               )}
             >
               {verifiedVehicles.length > 0 ? `${verifiedVehicles.length} Ready` : "Upload RC & Insurance"}
@@ -454,12 +454,12 @@ export function OfferRidePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-medium text-slate-900">Offer a ride</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="text-2xl font-medium text-slate-900 dark:text-slate-100">Offer a ride</h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             Publish your Indore city commute or nearby corridor ride and split travel costs fairly.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 ring-1 ring-emerald-700/15">
+        <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 ring-1 ring-emerald-700/15 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-500/25">
           <ShieldCheck className="h-3.5 w-3.5 stroke-[1.5]" /> Verified provider
         </span>
       </div>
@@ -472,13 +472,13 @@ export function OfferRidePage() {
         >
           {/* 1. Route & Indore Presets */}
           <section className="card p-6">
-            <div className="flex items-center gap-2 text-base font-medium text-slate-900">
-              <Route className="h-4 w-4 stroke-[1.5] text-slate-500" />
+            <div className="flex items-center gap-2 text-base font-medium text-slate-900 dark:text-slate-100">
+              <Route className="h-4 w-4 stroke-[1.5] text-slate-500 dark:text-slate-400" />
               1. Route and pickup details
             </div>
 
             <div className="mt-3">
-              <p className="text-xs font-medium text-slate-500">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 Quick Indore route templates
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -487,7 +487,7 @@ export function OfferRidePage() {
                     key={preset.label}
                     type="button"
                     onClick={() => applyPreset(preset)}
-                    className="rounded-[6px] border border-slate-900/10 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100"
+                    className="rounded-[6px] border border-slate-900/10 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-slate-800"
                   >
                     {preset.label}
                   </button>
@@ -530,11 +530,11 @@ export function OfferRidePage() {
             </div>
 
             <div className="mt-4">
-              <label className="block text-sm font-medium text-slate-700">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                 Exact Pickup Landmark
               </label>
               <div className="relative mt-1">
-                <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-600" />
+                <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-600 dark:text-emerald-400" />
                 <input
                   {...register("pickup_location")}
                   className="input-field pl-9"
@@ -542,7 +542,7 @@ export function OfferRidePage() {
                 />
               </div>
               {errors.pickup_location && (
-                <p className="mt-1 text-xs text-red-600">{errors.pickup_location.message}</p>
+                <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.pickup_location.message}</p>
               )}
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {[
@@ -557,7 +557,7 @@ export function OfferRidePage() {
                     key={lm}
                     type="button"
                     onClick={() => setValue("pickup_location", lm)}
-                    className="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200"
+                    className="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                   >
                     + {lm}
                   </button>
@@ -568,14 +568,14 @@ export function OfferRidePage() {
 
           {/* 2. Date & Time */}
           <section className="card p-6">
-            <div className="flex items-center gap-2 text-base font-bold text-navy-800">
-              <CalendarClock className="h-5 w-5 text-emerald-600" />
+            <div className="flex items-center gap-2 text-base font-bold text-navy-800 dark:text-slate-100">
+              <CalendarClock className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
               2. Schedule
             </div>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
               <div>
-                <label className="block text-sm font-medium text-slate-700">Departure Date</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Departure Date</label>
                 <input
                   type="date"
                   min={todayStr}
@@ -583,22 +583,22 @@ export function OfferRidePage() {
                   className="input-field mt-1"
                 />
                 {errors.departure_date && (
-                  <p className="mt-1 text-xs text-red-600">{errors.departure_date.message}</p>
+                  <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.departure_date.message}</p>
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700">Departure Time</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Departure Time</label>
                 <input
                   type="time"
                   {...register("departure_time")}
                   className="input-field mt-1"
                 />
                 {errors.departure_time && (
-                  <p className="mt-1 text-xs text-red-600">{errors.departure_time.message}</p>
+                  <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.departure_time.message}</p>
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700">
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                   Est. Duration (mins)
                 </label>
                 <input
@@ -625,7 +625,7 @@ export function OfferRidePage() {
                     setValue("departure_date", slot.date);
                     setValue("departure_time", slot.time);
                   }}
-                  className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                 >
                   Tomorrow · {slot.label}
                 </button>
@@ -635,13 +635,13 @@ export function OfferRidePage() {
 
           {/* 3. Vehicle, Seats & Cost Sharing */}
           <section className="card p-6">
-            <div className="flex items-center gap-2 text-base font-bold text-navy-800">
-              <Car className="h-5 w-5 text-emerald-600" />
+            <div className="flex items-center gap-2 text-base font-bold text-navy-800 dark:text-slate-100">
+              <Car className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
               3. Vehicle, Seats &amp; Cost Share
             </div>
 
             <div className="mt-4">
-              <label className="block text-sm font-medium text-slate-700">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                 Select Your Verified Vehicle
               </label>
               <div className="mt-2 grid gap-3 sm:grid-cols-2">
@@ -662,14 +662,14 @@ export function OfferRidePage() {
                       className={cn(
                         "flex items-center gap-3 rounded-2xl border p-3.5 text-left transition",
                         selected
-                          ? "border-navy-700 bg-navy-50/70 ring-2 ring-navy-700/20"
-                          : "border-slate-200 hover:border-slate-300",
+                          ? "border-navy-700 bg-navy-50/70 ring-2 ring-navy-700/20 dark:border-navy-400 dark:bg-navy-900/50 dark:ring-navy-400/25"
+                          : "border-slate-200 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-600",
                       )}
                     >
                       <div
                         className={cn(
                           "rounded-xl p-2.5",
-                          selected ? "bg-navy-700 text-white" : "bg-slate-100 text-slate-600",
+                          selected ? "bg-navy-700 text-white dark:bg-navy-500" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
                         )}
                       >
                         {v.vehicle_type === "bike" ? (
@@ -679,26 +679,26 @@ export function OfferRidePage() {
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-bold text-slate-900">
+                        <p className="truncate font-bold text-slate-900 dark:text-slate-100">
                           {v.manufacturer} {v.model}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           {v.registration_number} · Max {v.max_passenger_capacity} seat
                           {v.max_passenger_capacity > 1 ? "s" : ""}
                         </p>
                       </div>
-                      {selected && <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />}
+                      {selected && <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />}
                     </button>
                   );
                 })}
               </div>
               {errors.vehicle_id && (
-                <p className="mt-1.5 text-xs text-red-600">{errors.vehicle_id.message}</p>
+                <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{errors.vehicle_id.message}</p>
               )}
             </div>
 
             <div className="mt-5">
-              <label className="block text-sm font-medium text-slate-700">Payment Mode</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Payment Mode</label>
               <div className="mt-2 grid gap-3 sm:grid-cols-2">
                 <button
                   type="button"
@@ -711,16 +711,16 @@ export function OfferRidePage() {
                   className={cn(
                     "flex items-center gap-3 rounded-2xl border p-3.5 text-left transition",
                     values.payment_mode === "expense_share"
-                      ? "border-navy-700 bg-navy-50/70 ring-2 ring-navy-700/20"
-                      : "border-slate-200 hover:border-slate-300",
+                      ? "border-navy-700 bg-navy-50/70 ring-2 ring-navy-700/20 dark:border-navy-400 dark:bg-navy-900/50 dark:ring-navy-400/25"
+                      : "border-slate-200 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-600",
                   )}
                 >
-                  <div className="rounded-xl bg-navy-100 p-2 text-navy-700">
+                  <div className="rounded-xl bg-navy-100 p-2 text-navy-700 dark:bg-navy-900 dark:text-navy-300">
                     <IndianRupee className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-slate-900">Expense Share (Paid)</p>
-                    <p className="text-xs text-slate-500">Split fuel or toll charges per seat</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-slate-100">Expense Share (Paid)</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Split fuel or toll charges per seat</p>
                   </div>
                 </button>
 
@@ -733,16 +733,16 @@ export function OfferRidePage() {
                   className={cn(
                     "flex items-center gap-3 rounded-2xl border p-3.5 text-left transition",
                     values.payment_mode === "no_payment"
-                      ? "border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-500/25"
-                      : "border-slate-200 hover:border-slate-300",
+                      ? "border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-500/25 dark:border-emerald-500 dark:bg-emerald-950/50"
+                      : "border-slate-200 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-600",
                   )}
                 >
-                  <div className="rounded-xl bg-emerald-100 p-2 text-emerald-700">
+                  <div className="rounded-xl bg-emerald-100 p-2 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
                     <HeartHandshake className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-slate-900">No Payment Mode (Free)</p>
-                    <p className="text-xs text-slate-500">₹0 · Seva / free community ride</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-slate-100">No Payment Mode (Free)</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">₹0 · Seva / free community ride</p>
                   </div>
                 </button>
               </div>
@@ -750,7 +750,7 @@ export function OfferRidePage() {
 
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-slate-700">
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                   Available Passenger Seats
                 </label>
                 <div className="mt-1.5 flex items-center gap-3">
@@ -763,8 +763,8 @@ export function OfferRidePage() {
                   >
                     <Minus className="h-4 w-4" />
                   </button>
-                  <div className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 py-2 font-bold text-navy-800">
-                    <Users className="h-4 w-4 text-emerald-600" />
+                  <div className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 py-2 font-bold text-navy-800 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100">
+                    <Users className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                     <span>{isBike ? 1 : values.total_seats} seat(s)</span>
                   </div>
                   <button
@@ -780,7 +780,7 @@ export function OfferRidePage() {
                   </button>
                 </div>
                 {isBike && (
-                  <p className="mt-1 text-xs text-emerald-700">
+                  <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400">
                     Safety rule: Bike rides carry 1 pillion rider.
                   </p>
                 )}
@@ -788,21 +788,21 @@ export function OfferRidePage() {
 
               <div>
                 <div className="flex items-center justify-between">
-                  <label className="block text-sm font-medium text-slate-700">
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                     Price Per Passenger (₹)
                   </label>
                   {values.payment_mode !== "no_payment" && (
                     <button
                       type="button"
                       onClick={() => setValue("price_per_seat", recommendedFare)}
-                      className="text-xs font-semibold text-emerald-700 hover:underline"
+                      className="text-xs font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
                     >
                       Suggested: ₹{recommendedFare}
                     </button>
                   )}
                 </div>
                 <div className="relative mt-1.5">
-                  <IndianRupee className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <IndianRupee className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                   <input
                     type="number"
                     min={values.payment_mode === "no_payment" ? 0 : 10}
@@ -813,23 +813,23 @@ export function OfferRidePage() {
                   />
                 </div>
                 {values.payment_mode === "no_payment" && (
-                  <p className="mt-1 text-xs font-medium text-emerald-700">
+                  <p className="mt-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
                     No Payment selected — passengers travel completely free (₹0).
                   </p>
                 )}
                 {errors.price_per_seat && (
-                  <p className="mt-1 text-xs text-red-600">{errors.price_per_seat.message}</p>
+                  <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.price_per_seat.message}</p>
                 )}
               </div>
             </div>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-slate-700">
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                   Luggage Policy
                 </label>
                 <div className="relative mt-1">
-                  <Luggage className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Luggage className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                   <select {...register("luggage_policy")} className="input-field pl-9">
                     {LUGGAGE_OPTIONS.map((opt) => (
                       <option key={opt} value={opt}>
@@ -841,11 +841,11 @@ export function OfferRidePage() {
               </div>
 
               <div className="flex items-end pb-1">
-                <label className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-700">
+                <label className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
                   <input
                     type="checkbox"
                     {...register("helmet_provided")}
-                    className="h-4 w-4 rounded border-slate-300 text-emerald-600"
+                    className="h-4 w-4 rounded border-slate-300 text-emerald-600 dark:border-slate-600"
                   />
                   Extra ISI helmet provided (for bike rides)
                 </label>
@@ -857,10 +857,10 @@ export function OfferRidePage() {
           <section className="card p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-medium text-slate-900">
+                <h2 className="text-base font-medium text-slate-900 dark:text-slate-100">
                   4. Intermediate stops (optional)
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Passengers searching for stops along your path will match with your ride.
                 </p>
               </div>
@@ -889,7 +889,7 @@ export function OfferRidePage() {
                 {fields.map((field, index) => (
                   <div
                     key={field.id}
-                    className="grid items-end gap-3 rounded-xl border border-slate-900/[0.08] bg-slate-50/70 p-3.5 sm:grid-cols-[1.5fr_0.8fr_0.8fr_auto]"
+                    className="grid items-end gap-3 rounded-xl border border-slate-900/[0.08] bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/50 sm:grid-cols-[1.5fr_0.8fr_0.8fr_auto]"
                   >
                     <LocationInput
                       label={`Stop ${index + 1}`}
@@ -903,7 +903,7 @@ export function OfferRidePage() {
                       }}
                     />
                     <div>
-                      <label className="block text-xs font-medium text-slate-600">
+                      <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
                         +Mins
                       </label>
                       <input
@@ -915,7 +915,7 @@ export function OfferRidePage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-slate-600">
+                      <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
                         Fare (₹)
                       </label>
                       <input
@@ -929,7 +929,7 @@ export function OfferRidePage() {
                     <button
                       type="button"
                       onClick={() => remove(index)}
-                      className="btn-outline h-10 px-3 text-red-600"
+                      className="btn-outline h-10 px-3 text-red-600 dark:text-red-400"
                       aria-label={`Remove stop ${index + 1}`}
                     >
                       <Trash2 className="h-4 w-4 stroke-[1.5]" />
@@ -942,14 +942,14 @@ export function OfferRidePage() {
 
           {/* 5. Travel Instructions & Actions */}
           <section className="card p-6">
-            <h2 className="text-base font-medium text-slate-900">5. Travel instructions</h2>
+            <h2 className="text-base font-medium text-slate-900 dark:text-slate-100">5. Travel instructions</h2>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {INSTRUCTION_CHIPS.map((chip) => (
                 <button
                   key={chip}
                   type="button"
                   onClick={() => appendInstructionChip(chip)}
-                  className="rounded-[6px] border border-slate-900/10 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  className="rounded-[6px] border border-slate-900/10 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-slate-800"
                 >
                   + {chip}
                 </button>
@@ -962,7 +962,7 @@ export function OfferRidePage() {
               placeholder="Share pickup notes, luggage rules, or UPI preference"
             />
 
-            <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-900/[0.06] pt-5">
+            <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-900/[0.06] pt-5 dark:border-slate-800">
               <button type="submit" disabled={isSubmitting} className="btn-primary px-6 py-2.5">
                 <Send className="h-4 w-4 stroke-[1.5]" />
                 {isSubmitting ? "Publishing ride" : "Publish ride"}
@@ -983,26 +983,26 @@ export function OfferRidePage() {
         <aside className="space-y-4 lg:col-span-1">
           <div className="sticky top-20 space-y-4">
             <div className="card p-5">
-              <span className="text-xs font-medium text-emerald-700">
+              <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
                 Passenger card preview
               </span>
-              <h3 className="mt-2 text-base font-medium text-slate-900">
+              <h3 className="mt-2 text-base font-medium text-slate-900 dark:text-slate-100">
                 {values.origin_name || "Origin"} to {values.destination_name || "Destination"}
               </h3>
-              <p className="mt-1 font-mono text-xs text-slate-500 tabular">
+              <p className="mt-1 font-mono text-xs text-slate-500 tabular dark:text-slate-400">
                 {values.departure_date || "Date"} · {values.departure_time || "Time"} · ~{distanceKm} km
               </p>
 
-              <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-900/[0.06] bg-slate-50 p-3.5">
+              <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-900/[0.06] bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/60">
                 <div>
-                  <p className="text-xs text-slate-500">Per passenger</p>
-                  <p className="font-mono text-lg font-medium text-slate-900 tabular">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Per passenger</p>
+                  <p className="font-mono text-lg font-medium text-slate-900 tabular dark:text-slate-100">
                     {formatFare(Number(values.price_per_seat || 0), values.payment_mode)}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-slate-500">Share potential</p>
-                  <p className="font-mono text-sm font-medium text-emerald-700 tabular">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Share potential</p>
+                  <p className="font-mono text-sm font-medium text-emerald-700 tabular dark:text-emerald-400">
                     {values.payment_mode === "no_payment"
                       ? "Free seva ride"
                       : formatINR(
@@ -1013,18 +1013,18 @@ export function OfferRidePage() {
                 </div>
               </div>
 
-              <div className="mt-4 space-y-1.5 text-xs text-slate-600">
+              <div className="mt-4 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
                 <p>
-                  <strong>Pickup:</strong> {values.pickup_location || "Enter pickup landmark"}
+                  <strong className="text-slate-800 dark:text-slate-200">Pickup:</strong> {values.pickup_location || "Enter pickup landmark"}
                 </p>
                 <p>
-                  <strong>Vehicle:</strong>{" "}
+                  <strong className="text-slate-800 dark:text-slate-200">Vehicle:</strong>{" "}
                   {selectedVehicle
                     ? `${selectedVehicle.manufacturer} ${selectedVehicle.model} (${selectedVehicle.vehicle_type.toUpperCase()})`
                     : "Select a vehicle"}
                 </p>
                 <p>
-                  <strong>Luggage:</strong> {values.luggage_policy}
+                  <strong className="text-slate-800 dark:text-slate-200">Luggage:</strong> {values.luggage_policy}
                 </p>
               </div>
             </div>

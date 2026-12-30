@@ -47,8 +47,8 @@ export function NotificationsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-navy-800">Notifications</h1>
-          <p className="text-sm text-slate-600">Real-time booking, message, verification, and safety updates.</p>
+          <h1 className="text-2xl font-bold text-navy-800 dark:text-slate-100">Notifications</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400">Real-time booking, message, verification, and safety updates.</p>
         </div>
         {notifications.some((n) => !n.is_read) && (
           <button type="button" onClick={handleMarkAll} className="btn-outline text-xs">
@@ -73,15 +73,15 @@ export function NotificationsPage() {
               onClick={() => !n.is_read && handleMarkOne(n.id)}
               className={cn(
                 "card cursor-pointer p-4 transition",
-                !n.is_read ? "border-l-4 border-emerald-500 bg-emerald-50/30" : "opacity-85",
+                !n.is_read ? "border-l-4 border-emerald-500 bg-emerald-50/30 dark:bg-emerald-950/30" : "opacity-85",
               )}
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-semibold text-slate-900">{n.title}</p>
-                  <p className="mt-1 text-sm text-slate-600">{n.body}</p>
+                  <p className="font-semibold text-slate-900 dark:text-slate-100">{n.title}</p>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{n.body}</p>
                 </div>
-                <span className="shrink-0 text-xs text-slate-400">{formatDateTime(n.created_at)}</span>
+                <span className="shrink-0 text-xs text-slate-400 dark:text-slate-500">{formatDateTime(n.created_at)}</span>
               </div>
             </div>
           ))}

@@ -58,10 +58,10 @@ export function LoginPage() {
   return (
     <div className="mx-auto max-w-md px-4 py-14">
       <div className="card p-8">
-        <h1 className="text-2xl font-medium text-slate-900">
+        <h1 className="text-2xl font-medium text-slate-900 dark:text-slate-100">
           {resetMode ? "Reset password" : "Log in to SafarSaathi"}
         </h1>
-        <p className="mt-1.5 text-sm text-slate-600">
+        <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
           {resetMode
             ? "Enter your registered email to receive a password reset link."
             : "Access your rides, bookings, and messages."}
@@ -70,7 +70,7 @@ export function LoginPage() {
         {resetMode ? (
           <form onSubmit={handlePasswordReset} className="mt-6 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700">Email</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Email</label>
               <input
                 type="email"
                 required
@@ -95,24 +95,24 @@ export function LoginPage() {
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700">Email</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Email</label>
               <input type="email" {...register("email")} className="input-field mt-1" placeholder="you@example.com" />
-              {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
+              {errors.email && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.email.message}</p>}
             </div>
 
             <div>
               <div className="flex items-center justify-between">
-                <label className="block text-sm font-medium text-slate-700">Password</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Password</label>
                 <button
                   type="button"
                   onClick={() => setResetMode(true)}
-                  className="text-xs font-medium text-navy-700 hover:underline"
+                  className="text-xs font-medium text-navy-700 hover:underline dark:text-navy-300"
                 >
                   Forgot password
                 </button>
               </div>
               <input type="password" {...register("password")} className="input-field mt-1" placeholder="••••••••" />
-              {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
+              {errors.password && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.password.message}</p>}
             </div>
 
             <button type="submit" disabled={isSubmitting} className="btn-primary w-full py-2.5">
@@ -122,9 +122,9 @@ export function LoginPage() {
           </form>
         )}
 
-        <p className="mt-6 text-center text-sm text-slate-600">
+        <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
           New to SafarSaathi?{" "}
-          <Link to="/signup" className="font-medium text-emerald-700 hover:underline">
+          <Link to="/signup" className="font-medium text-emerald-700 hover:underline dark:text-emerald-400">
             Create an account
           </Link>
         </p>

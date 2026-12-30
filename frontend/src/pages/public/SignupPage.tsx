@@ -54,9 +54,9 @@ export function SignupPage() {
     return (
       <div className="mx-auto max-w-md px-4 py-14">
         <div className="card p-8 text-center">
-          <CheckCircle2 className="mx-auto h-10 w-10 stroke-[1.5] text-emerald-700" />
-          <h1 className="mt-4 text-2xl font-medium text-slate-900">Verify your email</h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <CheckCircle2 className="mx-auto h-10 w-10 stroke-[1.5] text-emerald-700 dark:text-emerald-400" />
+          <h1 className="mt-4 text-2xl font-medium text-slate-900 dark:text-slate-100">Verify your email</h1>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
             We sent a verification link to <strong>{registeredEmail}</strong>. Confirm your email to
             activate your SafarSaathi account.
           </p>
@@ -71,47 +71,47 @@ export function SignupPage() {
   return (
     <div className="mx-auto max-w-lg px-4 py-12">
       <div className="card p-8">
-        <h1 className="text-2xl font-medium text-slate-900">Join SafarSaathi</h1>
-        <p className="mt-1.5 text-sm text-slate-600">
+        <h1 className="text-2xl font-medium text-slate-900 dark:text-slate-100">Join SafarSaathi</h1>
+        <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
           Create one account to book rides or verify your bike or car to offer rides in Indore.
         </p>
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700">Full name</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Full name</label>
             <input {...register("full_name")} className="input-field mt-1" placeholder="Aarav Sharma" />
-            {errors.full_name && <p className="mt-1 text-xs text-red-600">{errors.full_name.message}</p>}
+            {errors.full_name && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.full_name.message}</p>}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-slate-700">City</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">City</label>
               <input {...register("city")} className="input-field mt-1" placeholder="Indore" />
-              {errors.city && <p className="mt-1 text-xs text-red-600">{errors.city.message}</p>}
+              {errors.city && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.city.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700">Mobile number</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Mobile number</label>
               <input {...register("phone")} className="input-field mt-1 tabular" placeholder="9876543210" />
-              {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone.message}</p>}
+              {errors.phone && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.phone.message}</p>}
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">Email</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Email</label>
             <input type="email" {...register("email")} className="input-field mt-1" placeholder="you@example.com" />
-            {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
+            {errors.email && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.email.message}</p>}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-slate-700">Password</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Password</label>
               <input type="password" {...register("password")} className="input-field mt-1" placeholder="Min 8 characters" />
-              {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
+              {errors.password && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.password.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700">Confirm password</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Confirm password</label>
               <input type="password" {...register("confirmPassword")} className="input-field mt-1" placeholder="Re-enter password" />
-              {errors.confirmPassword && <p className="mt-1 text-xs text-red-600">{errors.confirmPassword.message}</p>}
+              {errors.confirmPassword && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.confirmPassword.message}</p>}
             </div>
           </div>
 
@@ -121,9 +121,9 @@ export function SignupPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
+        <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
           Already have an account?{" "}
-          <Link to="/login" className="font-medium text-navy-700 hover:underline">
+          <Link to="/login" className="font-medium text-navy-700 hover:underline dark:text-navy-300">
             Log in
           </Link>
         </p>
