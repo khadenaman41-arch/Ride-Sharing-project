@@ -17,23 +17,23 @@
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-[10px] bg-navy-700 px-4 py-2.5 text-sm font-medium text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-[background-color,transform] duration-150 ease-calm hover:bg-navy-800 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-navy-500/40 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] bg-navy-700 px-4 py-2.5 text-sm font-medium text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-navy-800 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-navy-500/40 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-[10px] bg-emerald-700 px-4 py-2.5 text-sm font-medium text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-[background-color,transform] duration-150 ease-calm hover:bg-emerald-800 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-emerald-600/40 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] bg-emerald-700 px-4 py-2.5 text-sm font-medium text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-emerald-800 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-emerald-600/40 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 rounded-[10px] bg-accent-500 px-4 py-2.5 text-sm font-medium text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-[background-color,transform] duration-150 ease-calm hover:bg-accent-600 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-accent-500/40 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] bg-accent-500 px-4 py-2.5 text-sm font-medium text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-accent-600 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-accent-500/40 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-[10px] border border-slate-900/10 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[background-color,border-color,transform] duration-150 ease-calm hover:bg-slate-50 hover:border-slate-900/20 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-navy-500/30 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] border border-slate-900/10 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-slate-50 hover:border-slate-900/20 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-navy-500/30 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .input-field {
-    @apply w-full rounded-[10px] border border-slate-900/10 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 transition-[border-color,box-shadow] duration-150 ease-calm focus:border-navy-600 focus:outline-none focus:ring-2 focus:ring-navy-500/15 disabled:bg-slate-100 disabled:text-slate-500;
+    @apply w-full rounded-[10px] border border-slate-900/10 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 transition-[border-color,box-shadow] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus:border-navy-600 focus:outline-none focus:ring-2 focus:ring-navy-500/15 disabled:bg-slate-100 disabled:text-slate-500;
   }
 
   .card {
