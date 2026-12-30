@@ -14,18 +14,32 @@ import { LocationInput } from "../../components/maps/LocationInput";
 import type { GeoLocationOption } from "../../lib/maps";
 
 const POPULAR_ROUTES = [
-  { from: "Indore", to: "Bhopal", distance: "194 km", estFare: "₹350 – ₹450" },
+  { from: "Vijay Nagar, Indore", to: "Super Corridor, Indore", distance: "11 km", estFare: "₹40 – ₹70" },
+  { from: "Bhawarkua, Indore", to: "Vijay Nagar, Indore", distance: "8 km", estFare: "₹30 – ₹60" },
+  { from: "Palasia, Indore", to: "Rau / IIM Indore", distance: "12 km", estFare: "₹45 – ₹80" },
+  { from: "Indore Junction", to: "Pithampur", distance: "28 km", estFare: "₹70 – ₹110" },
   { from: "Indore", to: "Ujjain", distance: "55 km", estFare: "₹120 – ₹180" },
-  { from: "Bhopal", to: "Betul", distance: "180 km", estFare: "₹380 – ₹450" },
-  { from: "Indore", to: "Dewas", distance: "38 km", estFare: "₹90 – ₹140" },
+  { from: "Indore", to: "Dewas", distance: "38 km", estFare: "₹80 – ₹140" },
+  { from: "Indore", to: "Mhow", distance: "23 km", estFare: "₹60 – ₹100" },
+  { from: "Indore", to: "Bhopal", distance: "194 km", estFare: "₹350 – ₹450" },
 ];
 
 export function HomePage() {
   const navigate = useNavigate();
-  const [from, setFrom] = useState("Indore");
-  const [to, setTo] = useState("Bhopal");
-  const [fromGeo, setFromGeo] = useState<GeoLocationOption | null>(null);
-  const [toGeo, setToGeo] = useState<GeoLocationOption | null>(null);
+  const [from, setFrom] = useState("Vijay Nagar, Indore");
+  const [to, setTo] = useState("Super Corridor, Indore");
+  const [fromGeo, setFromGeo] = useState<GeoLocationOption | null>({
+    name: "Vijay Nagar, Indore",
+    state: "Indore · Commercial & IT Hub",
+    lat: 22.7533,
+    lng: 75.8937,
+  });
+  const [toGeo, setToGeo] = useState<GeoLocationOption | null>({
+    name: "Super Corridor, Indore",
+    state: "Indore · TCS / Infosys IT Park",
+    lat: 22.7712,
+    lng: 75.8095,
+  });
   const [date, setDate] = useState("");
   const [vehicleType, setVehicleType] = useState<"" | "bike" | "car">("");
 
@@ -54,14 +68,14 @@ export function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 px-3.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-400/30">
-              <ShieldCheck className="h-4 w-4" /> Verified Bike & Carpooling across India
+              <ShieldCheck className="h-4 w-4" /> Indore&apos;s Peer-to-Peer Bike &amp; Carpooling Network
             </span>
             <h1 className="mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl">
               Your Journey. <span className="text-emerald-400">Shared.</span>
             </h1>
             <p className="mt-4 text-lg text-slate-200">
-              Travel intercity routes with verified bike and car owners. Split fuel expenses fairly,
-              ride with OTP pickup verification, and coordinate seamlessly.
+              Share daily city commutes across Vijay Nagar, Bhawarkua, Super Corridor, Palasia &amp;
+              Rajwada — plus nearby Ujjain, Dewas, Pithampur &amp; Bhopal routes with verified riders.
             </p>
           </div>
 
@@ -73,8 +87,11 @@ export function HomePage() {
             <LocationInput
               label="Leaving From"
               value={from}
-              placeholder="e.g., Indore"
-              onTextChange={setFrom}
+              placeholder="e.g., Vijay Nagar, Indore"
+              onTextChange={(t) => {
+                setFrom(t);
+                setFromGeo(null);
+              }}
               onSelect={(loc) => {
                 setFrom(loc.name);
                 setFromGeo(loc);
@@ -83,8 +100,11 @@ export function HomePage() {
             <LocationInput
               label="Going To"
               value={to}
-              placeholder="e.g., Bhopal"
-              onTextChange={setTo}
+              placeholder="e.g., Super Corridor, Indore"
+              onTextChange={(t) => {
+                setTo(t);
+                setToGeo(null);
+              }}
               onSelect={(loc) => {
                 setTo(loc.name);
                 setToGeo(loc);
@@ -124,13 +144,13 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Popular Corridors */}
+      {/* Popular Indore Routes */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-navy-800">Popular Intercity Routes</h2>
+            <h2 className="text-2xl font-bold text-navy-800">Popular Indore &amp; Nearby Routes</h2>
             <p className="mt-1 text-sm text-slate-600">
-              Frequent bike and carpool departures across Madhya Pradesh corridors
+              Daily bike &amp; carpool routes inside Indore and across nearby MP corridors
             </p>
           </div>
           <Link to="/rides" className="inline-flex items-center gap-1 text-sm font-semibold text-navy-700 hover:underline">
@@ -143,7 +163,9 @@ export function HomePage() {
             <button
               key={`${route.from}-${route.to}`}
               type="button"
-              onClick={() => navigate(`/rides?from=${route.from}&to=${route.to}`)}
+              onClick={() =>
+                navigate(`/rides?${new URLSearchParams({ from: route.from, to: route.to }).toString()}`)
+              }
               className="card group p-5 text-left transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
             >
               <div className="flex items-center justify-between text-xs font-semibold text-emerald-700">

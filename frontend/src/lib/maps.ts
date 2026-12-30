@@ -5,30 +5,47 @@ export interface GeoLocationOption {
   lng: number;
 }
 
-// Curated Indian intercity hub coordinates (with Madhya Pradesh corridors prioritized)
+// Indore-first hubs & localities, followed by Indore metro & Madhya Pradesh corridors
 export const INDIA_CITIES: GeoLocationOption[] = [
-  { name: "Indore", state: "Madhya Pradesh", lat: 22.7196, lng: 75.8577 },
+  // Core Indore Localities & IT / Campus / Transit Hubs
+  { name: "Vijay Nagar, Indore", state: "Indore · Commercial & IT Hub", lat: 22.7533, lng: 75.8937 },
+  { name: "Bhawarkua, Indore", state: "Indore · Student & Coaching Hub", lat: 22.6926, lng: 75.8676 },
+  { name: "Super Corridor, Indore", state: "Indore · TCS / Infosys IT Park", lat: 22.7712, lng: 75.8095 },
+  { name: "Palasia, Indore", state: "Indore · Central Business Area", lat: 22.7244, lng: 75.8839 },
+  { name: "Rajwada, Indore", state: "Indore · Old City Center", lat: 22.7186, lng: 75.8554 },
+  { name: "Rau / IIM Indore", state: "Indore · AB Road South", lat: 22.6345, lng: 75.804 },
+  { name: "Indore Junction", state: "Indore · Railway Station", lat: 22.7177, lng: 75.8682 },
+  { name: "Sarwate Bus Stand, Indore", state: "Indore · Central Bus Terminal", lat: 22.7145, lng: 75.867 },
+  { name: "Indore Airport", state: "Indore · Devi Ahilya Bai Holkar", lat: 22.7218, lng: 75.8011 },
+  { name: "MR-10 / Radisson, Indore", state: "Indore · Ring Road North", lat: 22.751, lng: 75.9012 },
+  { name: "Geeta Bhawan, Indore", state: "Indore · AB Road Central", lat: 22.7171, lng: 75.8819 },
+  { name: "LIG Square, Indore", state: "Indore · AB Road", lat: 22.7351, lng: 75.8895 },
+  { name: "Navlakha, Indore", state: "Indore · Nemawar Road", lat: 22.701, lng: 75.8768 },
+  { name: "Khajrana Square, Indore", state: "Indore · Ring Road East", lat: 22.7317, lng: 75.9073 },
+  { name: "Nipania / Bombay Hospital, Indore", state: "Indore · Bypass Road", lat: 22.7606, lng: 75.9061 },
+  { name: "Annapurna Road, Indore", state: "Indore · West Indore", lat: 22.6948, lng: 75.839 },
+  { name: "Rajendra Nagar, Indore", state: "Indore · South-West", lat: 22.6776, lng: 75.8364 },
+  { name: "Pardesipura / Patnipura, Indore", state: "Indore · North-Central", lat: 22.7422, lng: 75.8712 },
+  { name: "Tejaji Nagar, Indore", state: "Indore · Khandwa Road Bypass", lat: 22.6584, lng: 75.8898 },
+  { name: "Indore", state: "Madhya Pradesh · City Center", lat: 22.7196, lng: 75.8577 },
+
+  // Indore Metropolitan & Nearby Commute Corridors
+  { name: "Pithampur", state: "Indore Metro · Industrial Hub", lat: 22.6079, lng: 75.6911 },
+  { name: "Mhow", state: "Indore Metro · Dr. Ambedkar Nagar", lat: 22.5522, lng: 75.7565 },
+  { name: "Sanwer", state: "Indore Metro · Ujjain Road", lat: 22.9718, lng: 75.8289 },
+  { name: "Dewas", state: "Indore Corridor · 38 km", lat: 22.9676, lng: 76.0534 },
+  { name: "Ujjain", state: "Indore Corridor · 55 km", lat: 23.1765, lng: 75.7885 },
+
+  // Wider Madhya Pradesh & Regional Routes
   { name: "Bhopal", state: "Madhya Pradesh", lat: 23.2599, lng: 77.4126 },
-  { name: "Ujjain", state: "Madhya Pradesh", lat: 23.1765, lng: 75.7885 },
-  { name: "Dewas", state: "Madhya Pradesh", lat: 22.9676, lng: 76.0534 },
-  { name: "Betul", state: "Madhya Pradesh", lat: 21.9008, lng: 77.9006 },
   { name: "Sehore", state: "Madhya Pradesh", lat: 23.2032, lng: 77.0844 },
+  { name: "Betul", state: "Madhya Pradesh", lat: 21.9008, lng: 77.9006 },
   { name: "Itarsi", state: "Madhya Pradesh", lat: 22.6143, lng: 77.7625 },
-  { name: "Jabalpur", state: "Madhya Pradesh", lat: 23.1815, lng: 79.9864 },
-  { name: "Gwalior", state: "Madhya Pradesh", lat: 26.2183, lng: 78.1828 },
   { name: "Ratlam", state: "Madhya Pradesh", lat: 23.3315, lng: 75.0367 },
-  { name: "Sagar", state: "Madhya Pradesh", lat: 23.8388, lng: 78.7378 },
-  { name: "Rewa", state: "Madhya Pradesh", lat: 24.5362, lng: 81.3037 },
-  { name: "Satna", state: "Madhya Pradesh", lat: 24.6005, lng: 80.8322 },
   { name: "Khandwa", state: "Madhya Pradesh", lat: 21.8314, lng: 76.3498 },
   { name: "Khargone", state: "Madhya Pradesh", lat: 21.8235, lng: 75.6102 },
-  { name: "Pune", state: "Maharashtra", lat: 18.5204, lng: 73.8567 },
-  { name: "Mumbai", state: "Maharashtra", lat: 19.076, lng: 72.8777 },
-  { name: "Nagpur", state: "Maharashtra", lat: 21.1458, lng: 79.0882 },
-  { name: "Jaipur", state: "Rajasthan", lat: 26.9124, lng: 75.7873 },
-  { name: "Kota", state: "Rajasthan", lat: 25.2138, lng: 75.8648 },
-  { name: "Ahmedabad", state: "Gujarat", lat: 23.0225, lng: 72.5714 },
-  { name: "Delhi", state: "Delhi NCR", lat: 28.6139, lng: 77.209 },
+  { name: "Jabalpur", state: "Madhya Pradesh", lat: 23.1815, lng: 79.9864 },
+  { name: "Gwalior", state: "Madhya Pradesh", lat: 26.2183, lng: 78.1828 },
 ];
 
 export function findCityByName(query: string): GeoLocationOption | undefined {
@@ -58,11 +75,11 @@ export function haversineDistanceKm(
 
 /**
  * Resolves a location string via configured Maps provider (Mappls/Google/OSM Nominatim)
- * with instant fallback to the curated Indian city dataset.
+ * prioritizing Indore localities & corridors first.
  */
 export async function searchLocations(query: string): Promise<GeoLocationOption[]> {
   const q = query.trim();
-  if (q.length < 2) return INDIA_CITIES.slice(0, 6);
+  if (q.length < 2) return INDIA_CITIES.slice(0, 8);
 
   const localMatches = INDIA_CITIES.filter(
     (c) =>
@@ -70,8 +87,8 @@ export async function searchLocations(query: string): Promise<GeoLocationOption[
       c.state.toLowerCase().includes(q.toLowerCase()),
   );
 
-  if (localMatches.length >= 3) {
-    return localMatches.slice(0, 6);
+  if (localMatches.length >= 4) {
+    return localMatches.slice(0, 8);
   }
 
   const provider = (import.meta.env.VITE_MAPS_PROVIDER as string | undefined) ?? "osm";
@@ -79,7 +96,7 @@ export async function searchLocations(query: string): Promise<GeoLocationOption[
   try {
     if (provider === "google" && import.meta.env.VITE_GOOGLE_MAPS_API_KEY) {
       const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(
-        `${q}, India`,
+        `${q}, Indore, Madhya Pradesh, India`,
       )}&key=${import.meta.env.VITE_GOOGLE_MAPS_API_KEY}`;
       const res = await fetch(url);
       if (res.ok) {
@@ -90,24 +107,26 @@ export async function searchLocations(query: string): Promise<GeoLocationOption[
           lat: r.geometry.location.lat,
           lng: r.geometry.location.lng,
         }));
-        return [...localMatches, ...remote].slice(0, 6);
+        return [...localMatches, ...remote].slice(0, 8);
       }
     }
 
-    // OpenStreetMap Nominatim (no key required)
+    // OpenStreetMap Nominatim biased towards Indore, Madhya Pradesh
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=4&q=${encodeURIComponent(q)}`,
+      `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&viewbox=75.65,22.90,76.05,22.55&limit=4&q=${encodeURIComponent(
+        q.toLowerCase().includes("indore") ? q : `${q}, Indore`,
+      )}`,
     );
     if (res.ok) {
       const rows = (await res.json()) as Array<{ display_name: string; lat: string; lon: string }>;
       const remote = rows.map((r) => ({
         name: r.display_name.split(",")[0].trim(),
-        state: r.display_name.split(",").slice(1, 3).join(",").trim() || "India",
+        state: r.display_name.split(",").slice(1, 3).join(",").trim() || "Indore, MP",
         lat: Number(r.lat),
         lng: Number(r.lon),
       }));
       const seen = new Set(localMatches.map((m) => m.name.toLowerCase()));
-      return [...localMatches, ...remote.filter((r) => !seen.has(r.name.toLowerCase()))].slice(0, 6);
+      return [...localMatches, ...remote.filter((r) => !seen.has(r.name.toLowerCase()))].slice(0, 8);
     }
   } catch {
     // Graceful fallback to local matches

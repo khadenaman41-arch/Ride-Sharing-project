@@ -37,15 +37,15 @@ export function OfferRidePage() {
   } = useForm<OfferRideValues>({
     resolver: zodResolver(offerRideSchema),
     defaultValues: {
-      origin_name: "Indore",
-      origin_lat: 22.7196,
-      origin_lng: 75.8577,
-      destination_name: "Bhopal",
-      destination_lat: 23.2599,
-      destination_lng: 77.4126,
+      origin_name: "Vijay Nagar, Indore",
+      origin_lat: 22.7533,
+      origin_lng: 75.8937,
+      destination_name: "Super Corridor, Indore",
+      destination_lat: 22.7712,
+      destination_lng: 75.8095,
       total_seats: 1,
-      price_per_seat: 350,
-      luggage_policy: "Small backpack + 1 cabin bag",
+      price_per_seat: 50,
+      luggage_policy: "Small backpack allowed",
       helmet_provided: false,
       stops: [],
     },
@@ -246,13 +246,13 @@ export function OfferRidePage() {
         <div className="rounded-2xl border border-slate-200 p-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold text-navy-800">Intermediate Highway Stops (Optional)</h3>
-              <p className="text-xs text-slate-500">Helps passengers along your route match with your ride.</p>
+              <h3 className="text-sm font-bold text-navy-800">Intermediate Stops in Indore / Route (Optional)</h3>
+              <p className="text-xs text-slate-500">Helps passengers along your Indore or highway route match with your ride.</p>
             </div>
             <button
               type="button"
               onClick={() =>
-                append({ location_name: "Dewas", lat: 22.9676, lng: 76.0534, price_from_origin: 120 })
+                append({ location_name: "MR-10 / Radisson, Indore", lat: 22.751, lng: 75.9012, price_from_origin: 30 })
               }
               className="btn-outline py-1.5 text-xs"
             >
@@ -267,7 +267,7 @@ export function OfferRidePage() {
                   <LocationInput
                     label={`Stop ${index + 1}`}
                     value={watch(`stops.${index}.location_name`)}
-                    placeholder="Dewas"
+                    placeholder="Palasia, Indore"
                     onTextChange={(t) => setValue(`stops.${index}.location_name`, t)}
                     onSelect={(loc) => {
                       setValue(`stops.${index}.location_name`, loc.name);

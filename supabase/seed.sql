@@ -1,6 +1,6 @@
 -- ============================================================================
 -- SafarSaathi Development Seed Data (DO NOT RUN IN PRODUCTION)
--- Example intercity corridors: Indore-Bhopal, Indore-Ujjain, Bhopal-Betul, Indore-Dewas
+-- Indore-focused intra-city hubs & nearby Indore/MP corridors
 -- ============================================================================
 
 DO $$
@@ -13,13 +13,17 @@ DECLARE
   v_ride_ind_bpl uuid := '33333333-3333-4333-8333-333333333301';
   v_ride_ind_ujn uuid := '33333333-3333-4333-8333-333333333302';
   v_ride_bpl_btl uuid := '33333333-3333-4333-8333-333333333303';
+  v_ride_vn_sc uuid := '33333333-3333-4333-8333-333333333304';
+  v_ride_bwk_vn uuid := '33333333-3333-4333-8333-333333333305';
+  v_ride_pal_rau uuid := '33333333-3333-4333-8333-333333333306';
+  v_ride_ind_ptm uuid := '33333333-3333-4333-8333-333333333307';
 BEGIN
   -- 1. Create sample auth users (password: DevPass@123! for local testing only)
   INSERT INTO auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data, created_at, updated_at)
   VALUES
     (v_provider_car, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'aarav.sharma@example.com', extensions.crypt('DevPass@123!', extensions.gen_salt('bf')), now(), '{"full_name":"Aarav Sharma","city":"Indore"}'::jsonb, now(), now()),
     (v_provider_bike, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'rohan.verma@example.com', extensions.crypt('DevPass@123!', extensions.gen_salt('bf')), now(), '{"full_name":"Rohan Verma","city":"Indore"}'::jsonb, now(), now()),
-    (v_seeker_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'priya.patel@example.com', extensions.crypt('DevPass@123!', extensions.gen_salt('bf')), now(), '{"full_name":"Priya Patel","city":"Bhopal"}'::jsonb, now(), now())
+    (v_seeker_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'priya.patel@example.com', extensions.crypt('DevPass@123!', extensions.gen_salt('bf')), now(), '{"full_name":"Priya Patel","city":"Indore"}'::jsonb, now(), now())
   ON CONFLICT (id) DO NOTHING;
 
   -- 2. Mark sample users as verified
@@ -52,7 +56,7 @@ BEGIN
     (v_bike_id, v_provider_bike, 'bike', 'MP09XY8812', 'Royal Enfield', 'Classic 350', 'Matte Black', 2022, 1, 'verified')
   ON CONFLICT (id) DO NOTHING;
 
-  -- 4. Sample active intercity rides
+  -- 4. Sample Indore-first & nearby corridor active rides
   INSERT INTO public.rides (
     id, provider_id, vehicle_id, origin_name, origin_lat, origin_lng,
     destination_name, destination_lat, destination_lng, pickup_location,
@@ -61,12 +65,36 @@ BEGIN
   )
   VALUES
     (
-      v_ride_ind_bpl, v_provider_car, v_car_id,
-      'Indore', 22.7196, 75.8577,
-      'Bhopal', 23.2599, 77.4126,
-      'Vijay Nagar Square, Indore',
-      now() + INTERVAL '2 days', 210, 3, 3,
-      380.00, '1 cabin bag + 1 backpack', 'AC car, punctual departure from Vijay Nagar.', false, 'active'
+      v_ride_vn_sc, v_provider_bike, v_bike_id,
+      'Vijay Nagar, Indore', 22.7533, 75.8937,
+      'Super Corridor, Indore', 22.7712, 75.8095,
+      'C21 Mall Gate, Vijay Nagar, Indore',
+      now() + INTERVAL '6 hours', 28, 1, 1,
+      50.00, 'Laptop backpack only', 'Daily office commute to TCS/Infosys campus. Extra helmet provided.', true, 'active'
+    ),
+    (
+      v_ride_bwk_vn, v_provider_car, v_car_id,
+      'Bhawarkua, Indore', 22.6926, 75.8676,
+      'Vijay Nagar, Indore', 22.7533, 75.8937,
+      'Apple Hospital / Bhawarkua Square, Indore',
+      now() + INTERVAL '10 hours', 25, 3, 3,
+      60.00, 'Backpack or small handbag', 'Morning commute via Geeta Bhawan and Palasia.', false, 'active'
+    ),
+    (
+      v_ride_pal_rau, v_provider_car, v_car_id,
+      'Palasia, Indore', 22.7244, 75.8839,
+      'Rau / IIM Indore', 22.6345, 75.8040,
+      '56 Dukan / Palasia Square, Indore',
+      now() + INTERVAL '14 hours', 35, 3, 3,
+      70.00, 'Small backpack allowed', 'Smooth AB Road drive via Rajendra Nagar.', false, 'active'
+    ),
+    (
+      v_ride_ind_ptm, v_provider_bike, v_bike_id,
+      'Indore Junction', 22.7177, 75.8682,
+      'Pithampur', 22.6079, 75.6911,
+      'Platform 1 Exit, Indore Junction',
+      now() + INTERVAL '18 hours', 50, 1, 1,
+      90.00, 'Small backpack only', 'Direct to Pithampur Sector 3 via Rau Circle.', true, 'active'
     ),
     (
       v_ride_ind_ujn, v_provider_bike, v_bike_id,
@@ -75,6 +103,14 @@ BEGIN
       'Aurobindo Hospital Gate, Indore',
       now() + INTERVAL '1 day', 75, 1, 1,
       140.00, 'Small backpack only', 'Extra ISI helmet provided for pillion rider.', true, 'active'
+    ),
+    (
+      v_ride_ind_bpl, v_provider_car, v_car_id,
+      'Indore', 22.7196, 75.8577,
+      'Bhopal', 23.2599, 77.4126,
+      'Vijay Nagar Square, Indore',
+      now() + INTERVAL '2 days', 210, 3, 3,
+      380.00, '1 cabin bag + 1 backpack', 'AC car, punctual departure from Vijay Nagar.', false, 'active'
     ),
     (
       v_ride_bpl_btl, v_provider_car, v_car_id,
@@ -86,9 +122,15 @@ BEGIN
     )
   ON CONFLICT (id) DO NOTHING;
 
-  -- 5. Intermediate stops (e.g., Indore -> Dewas -> Sehore -> Bhopal)
+  -- 5. Intermediate stops inside Indore & highway corridors
   INSERT INTO public.ride_stops (ride_id, stop_order, location_name, lat, lng, estimated_arrival_offset_mins, price_from_origin)
   VALUES
+    (v_ride_vn_sc, 1, 'MR-10 / Radisson, Indore', 22.7510, 75.9012, 8, 25.00),
+    (v_ride_bwk_vn, 1, 'Geeta Bhawan, Indore', 22.7171, 75.8819, 10, 30.00),
+    (v_ride_bwk_vn, 2, 'Palasia, Indore', 22.7244, 75.8839, 15, 40.00),
+    (v_ride_pal_rau, 1, 'Rajwada, Indore', 22.7186, 75.8554, 10, 35.00),
+    (v_ride_pal_rau, 2, 'Rajendra Nagar, Indore', 22.6776, 75.8364, 22, 50.00),
+    (v_ride_ind_ptm, 1, 'Rau / IIM Indore', 22.6345, 75.8040, 25, 50.00),
     (v_ride_ind_bpl, 1, 'Dewas', 22.9676, 76.0534, 45, 120.00),
     (v_ride_ind_bpl, 2, 'Sehore', 23.2032, 77.0844, 155, 310.00),
     (v_ride_bpl_btl, 1, 'Itarsi', 22.6143, 77.7625, 120, 260.00)

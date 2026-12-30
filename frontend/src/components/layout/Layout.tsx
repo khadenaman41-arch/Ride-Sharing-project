@@ -184,12 +184,12 @@ export function Footer() {
           </ul>
         </div>
         <div>
-          <h4 className="text-sm font-semibold text-white">Popular Routes</h4>
+          <h4 className="text-sm font-semibold text-white">Popular Indore Routes</h4>
           <ul className="mt-3 space-y-2 text-sm text-slate-400">
-            <li>Indore → Bhopal</li>
-            <li>Indore → Ujjain</li>
-            <li>Bhopal → Betul</li>
-            <li>Indore → Dewas</li>
+            <li>Vijay Nagar → Super Corridor</li>
+            <li>Bhawarkua → Vijay Nagar</li>
+            <li>Palasia → Rau / Pithampur</li>
+            <li>Indore → Ujjain / Dewas / Bhopal</li>
           </ul>
         </div>
       </div>

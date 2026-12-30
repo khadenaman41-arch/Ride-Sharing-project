@@ -96,10 +96,36 @@ export function FindRidePage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-navy-800 sm:text-3xl">Find a Ride</h1>
+        <h1 className="text-2xl font-bold text-navy-800 sm:text-3xl">Find a Ride in Indore &amp; Nearby</h1>
         <p className="mt-1 text-sm text-slate-600">
-          Rule-based route matching across origin, destination, intermediate stops, and budget.
+          Search intra-city Indore hubs (Vijay Nagar, Bhawarkua, Super Corridor, Palasia, Rau) &amp; nearby corridors.
         </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {[
+            { label: "Vijay Nagar → Super Corridor", from: "Vijay Nagar, Indore", to: "Super Corridor, Indore" },
+            { label: "Bhawarkua → Vijay Nagar", from: "Bhawarkua, Indore", to: "Vijay Nagar, Indore" },
+            { label: "Palasia → Rau / IIM", from: "Palasia, Indore", to: "Rau / IIM Indore" },
+            { label: "Indore → Pithampur", from: "Indore Junction", to: "Pithampur" },
+            { label: "Indore → Ujjain", from: "Indore", to: "Ujjain" },
+          ].map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              onClick={() => {
+                setOriginQuery(preset.from);
+                setDestQuery(preset.to);
+                setOriginLat(null);
+                setOriginLng(null);
+                setDestLat(null);
+                setDestLng(null);
+                setPage(0);
+              }}
+              className="rounded-full bg-navy-50 px-3 py-1 text-xs font-semibold text-navy-700 hover:bg-navy-100"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Filter Form */}
@@ -107,7 +133,7 @@ export function FindRidePage() {
         <LocationInput
           label="From"
           value={originQuery}
-          placeholder="Indore"
+          placeholder="Vijay Nagar, Indore"
           onTextChange={(t) => {
             setOriginQuery(t);
             setOriginLat(null);
@@ -122,7 +148,7 @@ export function FindRidePage() {
         <LocationInput
           label="Destination"
           value={destQuery}
-          placeholder="Bhopal"
+          placeholder="Super Corridor, Indore"
           onTextChange={(t) => {
             setDestQuery(t);
             setDestLat(null);
