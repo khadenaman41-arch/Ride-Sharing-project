@@ -221,7 +221,7 @@ CREATE OR REPLACE FUNCTION public.respond_to_booking(
 RETURNS public.bookings
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_user_id uuid := auth.uid();
@@ -521,7 +521,7 @@ CREATE OR REPLACE FUNCTION public.verify_ride_otp(
 RETURNS public.bookings
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_user_id uuid := auth.uid();

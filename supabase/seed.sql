@@ -17,9 +17,9 @@ BEGIN
   -- 1. Create sample auth users (password: DevPass@123! for local testing only)
   INSERT INTO auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data, created_at, updated_at)
   VALUES
-    (v_provider_car, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'aarav.sharma@example.com', crypt('DevPass@123!', gen_salt('bf')), now(), '{"full_name":"Aarav Sharma","city":"Indore"}'::jsonb, now(), now()),
-    (v_provider_bike, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'rohan.verma@example.com', crypt('DevPass@123!', gen_salt('bf')), now(), '{"full_name":"Rohan Verma","city":"Indore"}'::jsonb, now(), now()),
-    (v_seeker_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'priya.patel@example.com', crypt('DevPass@123!', gen_salt('bf')), now(), '{"full_name":"Priya Patel","city":"Bhopal"}'::jsonb, now(), now())
+    (v_provider_car, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'aarav.sharma@example.com', extensions.crypt('DevPass@123!', extensions.gen_salt('bf')), now(), '{"full_name":"Aarav Sharma","city":"Indore"}'::jsonb, now(), now()),
+    (v_provider_bike, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'rohan.verma@example.com', extensions.crypt('DevPass@123!', extensions.gen_salt('bf')), now(), '{"full_name":"Rohan Verma","city":"Indore"}'::jsonb, now(), now()),
+    (v_seeker_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'priya.patel@example.com', extensions.crypt('DevPass@123!', extensions.gen_salt('bf')), now(), '{"full_name":"Priya Patel","city":"Bhopal"}'::jsonb, now(), now())
   ON CONFLICT (id) DO NOTHING;
 
   -- 2. Mark sample users as verified
