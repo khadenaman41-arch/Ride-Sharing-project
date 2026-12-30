@@ -36,7 +36,7 @@ export function LoginPage() {
       return;
     }
     const redirectTo = (location.state as { from?: string } | null)?.from || "/dashboard";
-    toast({ variant: "success", title: "Welcome back to SafarSaathi!" });
+    toast({ variant: "success", title: "Signed in to SafarSaathi" });
     navigate(redirectTo, { replace: true });
   };
 
@@ -58,13 +58,13 @@ export function LoginPage() {
   return (
     <div className="mx-auto max-w-md px-4 py-14">
       <div className="card p-8">
-        <h1 className="text-2xl font-bold text-navy-800">
-          {resetMode ? "Reset Password" : "Login to SafarSaathi"}
+        <h1 className="text-2xl font-medium text-slate-900">
+          {resetMode ? "Reset password" : "Log in to SafarSaathi"}
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1.5 text-sm text-slate-600">
           {resetMode
             ? "Enter your registered email to receive a password reset link."
-            : "Access your rides, bookings, and real-time messages."}
+            : "Access your rides, bookings, and messages."}
         </p>
 
         {resetMode ? (
@@ -81,15 +81,15 @@ export function LoginPage() {
               />
             </div>
             <button type="submit" disabled={sendingReset} className="btn-primary w-full">
-              <Mail className="h-4 w-4" />
-              {sendingReset ? "Sending..." : "Send Reset Link"}
+              <Mail className="h-4 w-4 stroke-[1.5]" />
+              {sendingReset ? "Sending" : "Send reset link"}
             </button>
             <button
               type="button"
               onClick={() => setResetMode(false)}
               className="btn-outline w-full"
             >
-              Back to Login
+              Back to log in
             </button>
           </form>
         ) : (
@@ -106,25 +106,25 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setResetMode(true)}
-                  className="text-xs font-semibold text-navy-700 hover:underline"
+                  className="text-xs font-medium text-navy-700 hover:underline"
                 >
-                  Forgot password?
+                  Forgot password
                 </button>
               </div>
               <input type="password" {...register("password")} className="input-field mt-1" placeholder="••••••••" />
               {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
             </div>
 
-            <button type="submit" disabled={isSubmitting} className="btn-primary w-full py-3">
-              <LogIn className="h-4 w-4" />
-              {isSubmitting ? "Signing in..." : "Login"}
+            <button type="submit" disabled={isSubmitting} className="btn-primary w-full py-2.5">
+              <LogIn className="h-4 w-4 stroke-[1.5]" />
+              {isSubmitting ? "Signing in" : "Log in"}
             </button>
           </form>
         )}
 
         <p className="mt-6 text-center text-sm text-slate-600">
           New to SafarSaathi?{" "}
-          <Link to="/signup" className="font-semibold text-emerald-700 hover:underline">
+          <Link to="/signup" className="font-medium text-emerald-700 hover:underline">
             Create an account
           </Link>
         </p>

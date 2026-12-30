@@ -41,11 +41,9 @@ export function LocationInput({
 
   return (
     <div className="relative">
-      <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
-        {label}
-      </label>
+      <label className="block text-xs font-medium text-slate-600">{label}</label>
       <div className="relative mt-1">
-        <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 stroke-[1.5] text-slate-400" />
         <input
           type="text"
           value={query}
@@ -62,7 +60,7 @@ export function LocationInput({
         />
       </div>
       {open && options.length > 0 && (
-        <ul className="absolute z-30 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+        <ul className="absolute z-30 mt-1.5 max-h-60 w-full overflow-auto rounded-xl border border-slate-900/10 bg-white p-1 shadow-[0_8px_24px_rgba(15,23,42,0.08)]">
           {options.map((opt) => (
             <li key={`${opt.name}-${opt.lat}-${opt.lng}`}>
               <button
@@ -73,10 +71,10 @@ export function LocationInput({
                   onSelect(opt);
                   setOpen(false);
                 }}
-                className="flex w-full items-center justify-between px-3.5 py-2 text-left text-sm hover:bg-slate-50"
+                className="flex w-full items-center justify-between gap-2 rounded-[8px] px-3 py-2 text-left text-sm transition-colors hover:bg-slate-50"
               >
-                <span className="font-medium text-slate-900">{opt.name}</span>
-                <span className="text-xs text-slate-500">{opt.state}</span>
+                <span className="truncate font-medium text-slate-900">{opt.name}</span>
+                <span className="shrink-0 text-xs text-slate-500">{opt.state}</span>
               </button>
             </li>
           ))}
@@ -109,37 +107,41 @@ export function RoutePreviewCard({
   return (
     <div className="card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-sm font-semibold text-navy-700">
-          <Navigation className="h-4 w-4 text-emerald-600" />
-          Route Overview (~{distanceKm} km aerial / intercity corridor)
+        <div className="flex items-center gap-2 text-sm font-medium text-slate-900">
+          <Navigation className="h-4 w-4 stroke-[1.5] text-slate-500" />
+          <span>Route corridor</span>
+          <span className="font-mono text-xs text-slate-500 tabular">~{distanceKm} km</span>
         </div>
         <a
           href={directionsUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-navy-700 hover:underline"
+          className="inline-flex items-center gap-1 text-xs font-medium text-navy-700 hover:underline"
         >
-          Open Route Map <ExternalLink className="h-3.5 w-3.5" />
+          Open map <ExternalLink className="h-3.5 w-3.5 stroke-[1.5]" />
         </a>
       </div>
 
-      <div className="mt-4 space-y-3 border-l-2 border-emerald-500 pl-4">
-        <div>
-          <span className="text-xs font-semibold uppercase text-emerald-700">Start</span>
-          <p className="text-sm font-semibold text-slate-900">{originName}</p>
+      <div className="mt-4 space-y-3 border-l border-slate-300 pl-4">
+        <div className="relative">
+          <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-600 ring-1 ring-emerald-600/30" />
+          <span className="text-xs text-slate-500">Origin</span>
+          <p className="text-sm font-medium text-slate-900">{originName}</p>
         </div>
         {stops.map((stop, idx) => (
-          <div key={idx}>
-            <span className="text-xs font-medium text-slate-500">
+          <div key={idx} className="relative">
+            <span className="absolute -left-[20px] top-1.5 h-2 w-2 rounded-full bg-slate-400" />
+            <span className="font-mono text-xs text-slate-500 tabular">
               Stop {idx + 1}
-              {stop.estimated_arrival_offset_mins ? ` (+${stop.estimated_arrival_offset_mins} mins)` : ""}
+              {stop.estimated_arrival_offset_mins ? ` · +${stop.estimated_arrival_offset_mins} min` : ""}
             </span>
-            <p className="text-sm font-medium text-slate-800">{stop.location_name}</p>
+            <p className="text-sm text-slate-700">{stop.location_name}</p>
           </div>
         ))}
-        <div>
-          <span className="text-xs font-semibold uppercase text-accent-600">Destination</span>
-          <p className="text-sm font-semibold text-slate-900">{destName}</p>
+        <div className="relative">
+          <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-navy-700 ring-1 ring-navy-700/30" />
+          <span className="text-xs text-slate-500">Destination</span>
+          <p className="text-sm font-medium text-slate-900">{destName}</p>
         </div>
       </div>
     </div>

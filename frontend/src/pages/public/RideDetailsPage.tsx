@@ -51,8 +51,8 @@ export function RideDetailsPage() {
     onSuccess: () => {
       toast({
         variant: "success",
-        title: "Booking Request Sent!",
-        description: "The ride provider has been notified. Track status in My Bookings.",
+        title: "Booking request sent",
+        description: "The ride provider has been notified. Track status in Bookings.",
       });
       navigate("/dashboard/bookings");
     },
@@ -66,7 +66,7 @@ export function RideDetailsPage() {
     try {
       if (navigator.share) {
         await navigator.share({
-          title: `SafarSaathi Ride: ${data?.ride.origin_name} to ${data?.ride.destination_name}`,
+          title: `SafarSaathi ride: ${data?.ride.origin_name} to ${data?.ride.destination_name}`,
           url: shareUrl,
         });
       } else {
@@ -74,7 +74,7 @@ export function RideDetailsPage() {
         toast({ variant: "info", title: "Trip link copied to clipboard" });
       }
     } catch {
-      // User cancelled share
+      // Cancelled
     }
   };
 
@@ -119,16 +119,15 @@ export function RideDetailsPage() {
   const unitPrice = activeStop?.price_from_origin ?? ride.price_per_seat;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Main Column */}
         <div className="space-y-6 lg:col-span-2">
           <div className="card p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <StatusPill status={ride.status} />
               <div className="flex items-center gap-2">
                 <button type="button" onClick={handleShare} className="btn-outline py-1.5 text-xs">
-                  <Share2 className="h-3.5 w-3.5" /> Share Trip
+                  <Share2 className="h-3.5 w-3.5 stroke-[1.5]" /> Share trip
                 </button>
                 {user && !isOwner && (
                   <button
@@ -136,59 +135,59 @@ export function RideDetailsPage() {
                     onClick={() => setReportOpen(!reportOpen)}
                     className="btn-outline py-1.5 text-xs text-red-600"
                   >
-                    <Flag className="h-3.5 w-3.5" /> Report
+                    <Flag className="h-3.5 w-3.5 stroke-[1.5]" /> Report
                   </button>
                 )}
               </div>
             </div>
 
-            <h1 className="mt-4 text-2xl font-extrabold text-navy-800 sm:text-3xl">
-              {ride.origin_name} → {ride.destination_name}
+            <h1 className="mt-4 text-2xl font-medium text-slate-900 sm:text-3xl">
+              {ride.origin_name} to {ride.destination_name}
             </h1>
 
-            <div className="mt-4 grid gap-3 text-sm text-slate-700 sm:grid-cols-2">
-              <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-emerald-600" />
-                <span>{formatDateTime(ride.departure_at)}</span>
+            <div className="mt-5 grid gap-3 text-sm text-slate-700 sm:grid-cols-2">
+              <div className="flex items-center gap-2.5">
+                <Clock className="h-4 w-4 stroke-[1.5] text-slate-400" />
+                <span className="font-mono text-xs sm:text-sm tabular">{formatDateTime(ride.departure_at)}</span>
               </div>
-              <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-accent-500" />
+              <div className="flex items-center gap-2.5">
+                <MapPin className="h-4 w-4 stroke-[1.5] text-slate-400" />
                 <span>Pickup: {ride.pickup_location}</span>
               </div>
-              <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-navy-600" />
+              <div className="flex items-center gap-2.5 tabular">
+                <Users className="h-4 w-4 stroke-[1.5] text-slate-400" />
                 <span>
                   {ride.available_seats} of {ride.total_seats} seat(s) available
                 </span>
               </div>
-              <div className="flex items-center gap-2">
-                <Luggage className="h-4 w-4 text-slate-500" />
+              <div className="flex items-center gap-2.5">
+                <Luggage className="h-4 w-4 stroke-[1.5] text-slate-400" />
                 <span>{ride.luggage_policy}</span>
               </div>
             </div>
 
             {ride.instructions && (
-              <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-700">
-                <strong className="block text-xs uppercase text-slate-500">Provider Instructions</strong>
+              <div className="mt-5 rounded-xl border border-slate-900/[0.06] bg-slate-50 p-4 text-sm text-slate-700">
+                <p className="text-xs font-medium text-slate-500">Provider notes</p>
                 <p className="mt-1">{ride.instructions}</p>
               </div>
             )}
 
             {reportOpen && (
-              <form onSubmit={handleReportSubmit} className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
-                <label className="block text-xs font-semibold text-red-900">
-                  Report Reason
+              <form onSubmit={handleReportSubmit} className="mt-4 rounded-xl border border-red-200 bg-red-50/70 p-4">
+                <label className="block text-xs font-medium text-red-900">
+                  Report reason
                   <input
                     type="text"
                     required
                     value={reportReason}
                     onChange={(e) => setReportReason(e.target.value)}
-                    placeholder="Explain the issue with this ride or user..."
-                    className="input-field mt-1"
+                    placeholder="Explain the issue with this ride or user"
+                    className="input-field mt-1.5"
                   />
                 </label>
-                <div className="mt-2 flex gap-2">
-                  <button type="submit" className="btn-accent py-1.5 text-xs">Submit Report</button>
+                <div className="mt-2.5 flex gap-2">
+                  <button type="submit" className="btn-accent py-1.5 text-xs">Submit report</button>
                   <button type="button" onClick={() => setReportOpen(false)} className="btn-outline py-1.5 text-xs">
                     Cancel
                   </button>
@@ -207,21 +206,20 @@ export function RideDetailsPage() {
             stops={stops}
           />
 
-          {/* Provider & Vehicle Card */}
           <div className="card p-6">
-            <h2 className="text-lg font-bold text-navy-800">Ride Provider & Vehicle</h2>
+            <h2 className="text-lg font-medium text-slate-900">Ride provider and vehicle</h2>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-navy-100 text-lg font-bold text-navy-700">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-base font-medium text-slate-700">
                   {provider?.full_name?.charAt(0) ?? "U"}
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-slate-900">{provider?.full_name ?? "Verified Member"}</span>
+                    <span className="font-medium text-slate-900">{provider?.full_name ?? "Verified member"}</span>
                     <VerifiedBadge verified={provider?.verification_status === "verified"} />
                   </div>
-                  <div className="mt-0.5 flex items-center gap-3 text-xs text-slate-500">
-                    <span className="flex items-center gap-1 text-amber-600 font-semibold">
+                  <div className="mt-0.5 flex items-center gap-3 font-mono text-xs text-slate-500 tabular">
+                    <span className="flex items-center gap-1 text-slate-700">
                       <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                       {Number(provider?.average_rating ?? 0).toFixed(1)} ({provider?.total_reviews ?? 0} reviews)
                     </span>
@@ -231,12 +229,16 @@ export function RideDetailsPage() {
               </div>
 
               {vehicle && (
-                <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm">
-                  <div className="flex items-center gap-2 font-semibold text-navy-800">
-                    {vehicle.vehicle_type === "bike" ? <Bike className="h-4 w-4" /> : <Car className="h-4 w-4" />}
+                <div className="rounded-xl border border-slate-900/[0.06] bg-slate-50 px-4 py-3 text-sm">
+                  <div className="flex items-center gap-2 font-medium text-slate-900">
+                    {vehicle.vehicle_type === "bike" ? (
+                      <Bike className="h-4 w-4 stroke-[1.5]" />
+                    ) : (
+                      <Car className="h-4 w-4 stroke-[1.5]" />
+                    )}
                     {vehicle.manufacturer} {vehicle.model}
                   </div>
-                  <p className="text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-500">
                     {vehicle.color ? `${vehicle.color} · ` : ""}
                     {ride.helmet_provided ? "Helmet provided · " : ""}
                     {vehicle.verification_status === "verified" ? "Verified vehicle" : "Verification pending"}
@@ -246,12 +248,12 @@ export function RideDetailsPage() {
             </div>
 
             {reviews.length > 0 && (
-              <div className="mt-6 border-t border-slate-100 pt-4">
-                <h3 className="text-sm font-semibold text-slate-800">Recent Co-Traveller Reviews</h3>
+              <div className="mt-6 border-t border-slate-900/[0.06] pt-4">
+                <h3 className="text-sm font-medium text-slate-800">Recent co-traveller reviews</h3>
                 <div className="mt-3 space-y-2">
                   {reviews.map((rev) => (
                     <div key={rev.id} className="rounded-xl bg-slate-50 p-3 text-xs">
-                      <div className="flex items-center gap-1 font-semibold text-amber-600">
+                      <div className="flex items-center gap-1 font-mono font-medium text-slate-800 tabular">
                         <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {rev.rating}/5
                       </div>
                       {rev.comment && <p className="mt-1 text-slate-600">{rev.comment}</p>}
@@ -263,22 +265,21 @@ export function RideDetailsPage() {
           </div>
         </div>
 
-        {/* Booking Box */}
         <div className="lg:col-span-1">
-          <div className="card sticky top-24 p-6">
-            <div className="flex items-baseline justify-between border-b border-slate-100 pb-4">
+          <div className="card sticky top-20 p-6">
+            <div className="flex items-baseline justify-between border-b border-slate-900/[0.06] pb-4">
               <div>
-                <p className="text-2xl font-extrabold text-navy-800">
+                <p className="font-mono text-2xl font-medium text-slate-900 tabular">
                   {formatFare(unitPrice, ride.payment_mode)}
                 </p>
                 <p className="text-xs text-slate-500">
                   {ride.payment_mode === "no_payment" || Number(unitPrice) === 0
-                    ? "Free community / Seva ride"
+                    ? "Free community seva ride"
                     : "per seat"}
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                <Shield className="h-4 w-4" /> OTP Verified Pickup
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
+                <Shield className="h-4 w-4 stroke-[1.5]" /> OTP pickup
               </span>
             </div>
 
@@ -286,32 +287,32 @@ export function RideDetailsPage() {
               <div className="mt-5 space-y-3">
                 <p className="text-sm text-slate-600">You published this ride.</p>
                 <Link to="/dashboard/my-rides" className="btn-primary w-full">
-                  Manage Requests in My Rides
+                  Manage requests
                 </Link>
               </div>
             ) : ride.status !== "active" || ride.available_seats < 1 ? (
               <div className="mt-5 rounded-xl bg-slate-100 p-4 text-sm text-slate-700">
-                This ride is currently <strong>{ride.status.replace(/_/g, " ")}</strong> and not accepting new requests.
+                This ride is currently <strong className="font-medium">{ride.status.replace(/_/g, " ")}</strong>.
               </div>
             ) : (
               <div className="mt-5 space-y-4">
                 {stops.length > 0 && (
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-slate-600">
-                      Drop-off Point
-                    </label>
+                    <label className="block text-xs font-medium text-slate-600">Drop-off point</label>
                     <select
                       value={selectedStopId}
                       onChange={(e) => setSelectedStopId(e.target.value)}
                       className="input-field mt-1"
                     >
                       <option value="">
-                        Full Route ({ride.destination_name} — {formatFare(ride.price_per_seat, ride.payment_mode)})
+                        Full route ({ride.destination_name} · {formatFare(ride.price_per_seat, ride.payment_mode)})
                       </option>
                       {stops.map((stop) => (
                         <option key={stop.id} value={stop.id}>
                           {stop.location_name}{" "}
-                          {stop.price_from_origin != null ? `(${formatFare(stop.price_from_origin, ride.payment_mode)})` : ""}
+                          {stop.price_from_origin != null
+                            ? `(${formatFare(stop.price_from_origin, ride.payment_mode)})`
+                            : ""}
                         </option>
                       ))}
                     </select>
@@ -319,13 +320,11 @@ export function RideDetailsPage() {
                 )}
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase text-slate-600">
-                    Seats Needed
-                  </label>
+                  <label className="block text-xs font-medium text-slate-600">Seats needed</label>
                   <select
                     value={seatsRequested}
                     onChange={(e) => setSeatsRequested(Number(e.target.value))}
-                    className="input-field mt-1"
+                    className="input-field mt-1 tabular"
                   >
                     {Array.from({ length: ride.available_seats }, (_, i) => i + 1).map((n) => (
                       <option key={n} value={n}>
@@ -336,21 +335,19 @@ export function RideDetailsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase text-slate-600">
-                    Pickup Note (optional)
-                  </label>
+                  <label className="block text-xs font-medium text-slate-600">Pickup note (optional)</label>
                   <textarea
                     rows={2}
                     value={pickupNote}
                     onChange={(e) => setPickupNote(e.target.value)}
-                    placeholder="Mention your luggage or exact boarding landmark..."
+                    placeholder="Mention luggage or exact boarding landmark"
                     className="input-field mt-1"
                   />
                 </div>
 
-                <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-semibold">
-                  <span>Estimated Share</span>
-                  <span className="text-lg text-navy-800">
+                <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium">
+                  <span className="text-slate-600">Estimated share</span>
+                  <span className="font-mono text-base text-slate-900 tabular">
                     {formatFare(unitPrice * seatsRequested, ride.payment_mode)}
                   </span>
                 </div>
@@ -362,12 +359,12 @@ export function RideDetailsPage() {
                     onClick={() => bookMutation.mutate()}
                     className="btn-secondary w-full py-3"
                   >
-                    <CheckCircle2 className="h-4 w-4" />
-                    {bookMutation.isPending ? "Sending Request..." : "Request Booking"}
+                    <CheckCircle2 className="h-4 w-4 stroke-[1.5]" />
+                    {bookMutation.isPending ? "Sending request" : "Request booking"}
                   </button>
                 ) : (
                   <Link to="/login" state={{ from: `/rides/${ride.id}` }} className="btn-primary w-full py-3">
-                    Login to Request Booking
+                    Log in to request booking
                   </Link>
                 )}
               </div>

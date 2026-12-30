@@ -23,56 +23,64 @@ export function AdminAnalyticsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-navy-800">Platform Analytics</h1>
-        <p className="text-sm text-slate-600">14-day ride publishing & booking activity trends.</p>
+        <h1 className="text-2xl font-medium text-slate-900">Platform analytics</h1>
+        <p className="mt-1 text-sm text-slate-600">14-day ride publishing and booking activity.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="card p-5">
-          <p className="text-xs font-semibold uppercase text-slate-500">Ride Completion Rate</p>
-          <p className="mt-2 text-3xl font-extrabold text-emerald-600">{completionRate}%</p>
+          <p className="text-xs font-medium text-slate-500">Ride completion rate</p>
+          <p className="mt-2 font-mono text-[28px] font-medium leading-none text-emerald-700 tabular">
+            {completionRate}%
+          </p>
         </div>
         <div className="card p-5">
-          <p className="text-xs font-semibold uppercase text-slate-500">Pending Profile Checks</p>
-          <p className="mt-2 text-3xl font-extrabold text-navy-800">{stats.pending_profile_verifications}</p>
+          <p className="text-xs font-medium text-slate-500">Pending profile checks</p>
+          <p className="mt-2 font-mono text-[28px] font-medium leading-none text-slate-900 tabular">
+            {stats.pending_profile_verifications}
+          </p>
         </div>
         <div className="card p-5">
-          <p className="text-xs font-semibold uppercase text-slate-500">Pending Vehicle Checks</p>
-          <p className="mt-2 text-3xl font-extrabold text-accent-500">{stats.pending_vehicle_verifications}</p>
+          <p className="text-xs font-medium text-slate-500">Pending vehicle checks</p>
+          <p className="mt-2 font-mono text-[28px] font-medium leading-none text-slate-900 tabular">
+            {stats.pending_vehicle_verifications}
+          </p>
         </div>
       </div>
 
       <div className="card p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-navy-800">14-Day Rides & Bookings Trend</h2>
-          <div className="flex items-center gap-4 text-xs font-semibold">
+          <h2 className="text-base font-medium text-slate-900">14-day rides and bookings</h2>
+          <div className="flex items-center gap-4 text-xs text-slate-600">
             <span className="flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded bg-navy-700" /> Rides
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-slate-300" /> Rides published
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded bg-emerald-500" /> Bookings
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-navy-700" /> Bookings
             </span>
           </div>
         </div>
 
-        <div className="mt-6 flex h-56 items-end gap-2 overflow-x-auto pt-4">
-          {stats.daily_trends.map((d) => (
-            <div key={d.date} className="flex min-w-[38px] flex-1 flex-col items-center gap-1">
-              <div className="flex h-40 w-full items-end justify-center gap-1">
-                <div
-                  className="w-3 rounded-t bg-navy-700 transition-all"
-                  style={{ height: `${Math.max(4, (d.rides / maxDaily) * 100)}%` }}
-                  title={`${d.date}: ${d.rides} rides`}
-                />
-                <div
-                  className="w-3 rounded-t bg-emerald-500 transition-all"
-                  style={{ height: `${Math.max(4, (d.bookings / maxDaily) * 100)}%` }}
-                  title={`${d.date}: ${d.bookings} bookings`}
-                />
+        <div className="mt-6 border-b border-slate-900/[0.06] pb-2">
+          <div className="flex h-64 items-end gap-2 overflow-x-auto bg-[linear-gradient(to_bottom,rgba(15,23,42,0.05)_1px,transparent_1px)] bg-[length:100%_25%] pt-4">
+            {stats.daily_trends.map((d) => (
+              <div key={d.date} className="flex min-w-[38px] flex-1 flex-col items-center gap-1.5">
+                <div className="flex h-52 w-full items-end justify-center gap-1">
+                  <div
+                    className="w-3 rounded-t-[3px] bg-slate-300 transition-[height] duration-300 ease-calm"
+                    style={{ height: `${Math.max(4, (d.rides / maxDaily) * 100)}%` }}
+                    title={`${d.date}: ${d.rides} rides`}
+                  />
+                  <div
+                    className="w-3 rounded-t-[3px] bg-navy-700 transition-[height] duration-300 ease-calm"
+                    style={{ height: `${Math.max(4, (d.bookings / maxDaily) * 100)}%` }}
+                    title={`${d.date}: ${d.bookings} bookings`}
+                  />
+                </div>
+                <span className="font-mono text-[11px] text-slate-500 tabular">{d.date.slice(5)}</span>
               </div>
-              <span className="text-[10px] text-slate-500">{d.date.slice(5)}</span>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </div>

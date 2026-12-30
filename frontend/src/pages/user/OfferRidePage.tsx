@@ -20,7 +20,6 @@ import {
   Route,
   Send,
   ShieldCheck,
-  Sparkles,
   Trash2,
   Users,
 } from "lucide-react";
@@ -396,11 +395,11 @@ export function OfferRidePage() {
 
       toast({
         variant: "success",
-        title: status === "active" ? "Ride Published!" : "Draft Saved",
+        title: status === "active" ? "Ride published" : "Draft saved",
         description:
           status === "active"
             ? "Passengers in Indore can now discover and request your ride."
-            : "Your draft is saved in My Published Rides.",
+            : "Your draft is saved in Published rides.",
       });
       navigate("/dashboard/my-rides");
     } catch (err) {
@@ -455,13 +454,13 @@ export function OfferRidePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-navy-800">Offer a Ride</h1>
+          <h1 className="text-2xl font-medium text-slate-900">Offer a ride</h1>
           <p className="mt-1 text-sm text-slate-600">
             Publish your Indore city commute or nearby corridor ride and split travel costs fairly.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-          <ShieldCheck className="h-4 w-4" /> Verified Provider Mode
+        <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 ring-1 ring-emerald-700/15">
+          <ShieldCheck className="h-3.5 w-3.5 stroke-[1.5]" /> Verified provider
         </span>
       </div>
 
@@ -473,14 +472,14 @@ export function OfferRidePage() {
         >
           {/* 1. Route & Indore Presets */}
           <section className="card p-6">
-            <div className="flex items-center gap-2 text-base font-bold text-navy-800">
-              <Route className="h-5 w-5 text-emerald-600" />
-              1. Route &amp; Pickup Details
+            <div className="flex items-center gap-2 text-base font-medium text-slate-900">
+              <Route className="h-4 w-4 stroke-[1.5] text-slate-500" />
+              1. Route and pickup details
             </div>
 
             <div className="mt-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Quick Indore Route Templates
+              <p className="text-xs font-medium text-slate-500">
+                Quick Indore route templates
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {INDORE_PRESETS.map((preset) => (
@@ -488,9 +487,8 @@ export function OfferRidePage() {
                     key={preset.label}
                     type="button"
                     onClick={() => applyPreset(preset)}
-                    className="inline-flex items-center gap-1 rounded-full bg-navy-50 px-3 py-1 text-xs font-semibold text-navy-700 transition hover:bg-navy-100"
+                    className="rounded-[6px] border border-slate-900/10 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100"
                   >
-                    <Sparkles className="h-3 w-3 text-accent-500" />
                     {preset.label}
                   </button>
                 ))}
@@ -859,11 +857,11 @@ export function OfferRidePage() {
           <section className="card p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-bold text-navy-800">
-                  4. Intermediate Indore / Highway Stops (Optional)
+                <h2 className="text-base font-medium text-slate-900">
+                  4. Intermediate stops (optional)
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Passengers searching for stops along your path will automatically match with your ride.
+                  Passengers searching for stops along your path will match with your ride.
                 </p>
               </div>
               <button
@@ -874,12 +872,15 @@ export function OfferRidePage() {
                     lat: 22.7244,
                     lng: 75.8839,
                     estimated_arrival_offset_mins: 15,
-                    price_from_origin: Math.max(20, Math.round(Number(values.price_per_seat || 50) * 0.6)),
+                    price_from_origin:
+                      values.payment_mode === "no_payment"
+                        ? 0
+                        : Math.max(20, Math.round(Number(values.price_per_seat || 50) * 0.6)),
                   })
                 }
                 className="btn-outline py-1.5 text-xs"
               >
-                <Plus className="h-3.5 w-3.5" /> Add Stop
+                <Plus className="h-3.5 w-3.5 stroke-[1.5]" /> Add stop
               </button>
             </div>
 
@@ -888,7 +889,7 @@ export function OfferRidePage() {
                 {fields.map((field, index) => (
                   <div
                     key={field.id}
-                    className="grid items-end gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 sm:grid-cols-[1.5fr_0.8fr_0.8fr_auto]"
+                    className="grid items-end gap-3 rounded-xl border border-slate-900/[0.08] bg-slate-50/70 p-3.5 sm:grid-cols-[1.5fr_0.8fr_0.8fr_auto]"
                   >
                     <LocationInput
                       label={`Stop ${index + 1}`}
@@ -902,26 +903,26 @@ export function OfferRidePage() {
                       }}
                     />
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+                      <label className="block text-xs font-medium text-slate-600">
                         +Mins
                       </label>
                       <input
                         type="number"
                         min={1}
                         {...register(`stops.${index}.estimated_arrival_offset_mins`)}
-                        className="input-field mt-1"
+                        className="input-field mt-1 tabular"
                         placeholder="15"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+                      <label className="block text-xs font-medium text-slate-600">
                         Fare (₹)
                       </label>
                       <input
                         type="number"
                         min={0}
                         {...register(`stops.${index}.price_from_origin`)}
-                        className="input-field mt-1"
+                        className="input-field mt-1 tabular"
                         placeholder="35"
                       />
                     </div>
@@ -931,7 +932,7 @@ export function OfferRidePage() {
                       className="btn-outline h-10 px-3 text-red-600"
                       aria-label={`Remove stop ${index + 1}`}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4 stroke-[1.5]" />
                     </button>
                   </div>
                 ))}
@@ -941,14 +942,14 @@ export function OfferRidePage() {
 
           {/* 5. Travel Instructions & Actions */}
           <section className="card p-6">
-            <h2 className="text-base font-bold text-navy-800">5. Travel Instructions</h2>
+            <h2 className="text-base font-medium text-slate-900">5. Travel instructions</h2>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {INSTRUCTION_CHIPS.map((chip) => (
                 <button
                   key={chip}
                   type="button"
                   onClick={() => appendInstructionChip(chip)}
-                  className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200"
+                  className="rounded-[6px] border border-slate-900/10 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
                 >
                   + {chip}
                 </button>
@@ -958,21 +959,21 @@ export function OfferRidePage() {
               rows={3}
               {...register("instructions")}
               className="input-field mt-3"
-              placeholder="Share pickup notes, luggage rules, or UPI preference..."
+              placeholder="Share pickup notes, luggage rules, or UPI preference"
             />
 
-            <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-5">
-              <button type="submit" disabled={isSubmitting} className="btn-secondary px-6 py-3">
-                <Send className="h-4 w-4" />
-                {isSubmitting ? "Publishing Ride..." : "Publish Ride Now"}
+            <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-900/[0.06] pt-5">
+              <button type="submit" disabled={isSubmitting} className="btn-primary px-6 py-2.5">
+                <Send className="h-4 w-4 stroke-[1.5]" />
+                {isSubmitting ? "Publishing ride" : "Publish ride"}
               </button>
               <button
                 type="button"
                 disabled={isSubmitting}
                 onClick={handleSubmit((vals) => submitRide(vals, "draft"))}
-                className="btn-outline px-5 py-3"
+                className="btn-outline px-5 py-2.5"
               >
-                Save as Draft
+                Save as draft
               </button>
             </div>
           </section>
@@ -980,30 +981,30 @@ export function OfferRidePage() {
 
         {/* Live Preview Sidebar */}
         <aside className="space-y-4 lg:col-span-1">
-          <div className="sticky top-24 space-y-4">
+          <div className="sticky top-20 space-y-4">
             <div className="card p-5">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                Live Passenger Card Preview
+              <span className="text-xs font-medium text-emerald-700">
+                Passenger card preview
               </span>
-              <h3 className="mt-2 text-lg font-extrabold text-navy-800">
-                {values.origin_name || "Origin"} → {values.destination_name || "Destination"}
+              <h3 className="mt-2 text-base font-medium text-slate-900">
+                {values.origin_name || "Origin"} to {values.destination_name || "Destination"}
               </h3>
-              <p className="mt-1 text-xs text-slate-500">
-                {values.departure_date || "Date"} at {values.departure_time || "Time"} · ~{distanceKm} km
+              <p className="mt-1 font-mono text-xs text-slate-500 tabular">
+                {values.departure_date || "Date"} · {values.departure_time || "Time"} · ~{distanceKm} km
               </p>
 
-              <div className="mt-4 flex items-center justify-between rounded-xl bg-slate-50 p-3.5">
+              <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-900/[0.06] bg-slate-50 p-3.5">
                 <div>
                   <p className="text-xs text-slate-500">Per passenger</p>
-                  <p className="text-xl font-extrabold text-navy-800">
+                  <p className="font-mono text-lg font-medium text-slate-900 tabular">
                     {formatFare(Number(values.price_per_seat || 0), values.payment_mode)}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-slate-500">Total share potential</p>
-                  <p className="text-base font-bold text-emerald-700">
+                  <p className="text-xs text-slate-500">Share potential</p>
+                  <p className="font-mono text-sm font-medium text-emerald-700 tabular">
                     {values.payment_mode === "no_payment"
-                      ? "Free Seva Ride"
+                      ? "Free seva ride"
                       : formatINR(
                           Number(values.price_per_seat || 0) *
                             (isBike ? 1 : Number(values.total_seats || 1)),

@@ -1,8 +1,11 @@
 import { useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
+  BarChart3,
   Bell,
   Car,
+  CheckSquare,
+  Flag,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -15,14 +18,22 @@ import {
   Ticket,
   User,
   Users,
-  BarChart3,
-  CheckSquare,
-  Flag,
   X,
 } from "lucide-react";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { SupabaseConfigBanner } from "../shared/StatusUI";
 import { cn } from "../../lib/utils";
+
+function BrandMark() {
+  return (
+    <svg viewBox="0 0 32 32" className="h-8 w-8 shrink-0" fill="none" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#0F2942" />
+      <circle cx="10" cy="21" r="2.5" fill="#10B981" />
+      <circle cx="22" cy="11" r="2.5" fill="#FFFFFF" />
+      <path d="M10 18.5C10 14 22 18 22 13.5" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export function Navbar() {
   const { user, profile, isAdmin, signOut } = useAuth();
@@ -35,40 +46,33 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-slate-900/[0.08] bg-white/95 backdrop-blur-sm">
       <SupabaseConfigBanner />
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[60px] max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy-700 text-white font-bold">
-            S
-          </div>
-          <div>
-            <span className="text-lg font-extrabold tracking-tight text-navy-700">
-              Safar<span className="text-emerald-600">Saathi</span>
-            </span>
-            <span className="hidden text-[10px] font-medium text-slate-500 sm:block">
-              Your Journey. Shared.
-            </span>
-          </div>
+          <BrandMark />
+          <span className="text-[17px] font-semibold tracking-tight text-slate-900">
+            Safar<span className="text-emerald-700">Saathi</span>
+          </span>
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
-          <Link to="/rides" className="text-sm font-medium text-slate-700 hover:text-navy-700">
-            Find Ride
+          <Link to="/rides" className="text-[14px] font-medium text-slate-600 transition-colors hover:text-slate-900">
+            Find ride
           </Link>
           <Link
             to="/dashboard/offer-ride"
-            className="text-sm font-medium text-slate-700 hover:text-navy-700"
+            className="text-[14px] font-medium text-slate-600 transition-colors hover:text-slate-900"
           >
-            Offer a Ride
+            Offer a ride
           </Link>
-          <Link to="/how-it-works" className="text-sm font-medium text-slate-700 hover:text-navy-700">
-            How It Works
+          <Link to="/how-it-works" className="text-[14px] font-medium text-slate-600 transition-colors hover:text-slate-900">
+            How it works
           </Link>
-          <Link to="/safety" className="text-sm font-medium text-slate-700 hover:text-navy-700">
+          <Link to="/safety" className="text-[14px] font-medium text-slate-600 transition-colors hover:text-slate-900">
             Safety
           </Link>
-          <Link to="/about" className="text-sm font-medium text-slate-700 hover:text-navy-700">
+          <Link to="/about" className="text-[14px] font-medium text-slate-600 transition-colors hover:text-slate-900">
             About
           </Link>
         </nav>
@@ -76,34 +80,42 @@ export function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
             <>
-              <Link to="/dashboard/notifications" className="rounded-xl p-2 text-slate-600 hover:bg-slate-100">
-                <Bell className="h-5 w-5" />
+              <Link
+                to="/dashboard/notifications"
+                className="flex h-9 w-9 items-center justify-center rounded-[8px] text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                aria-label="Notifications"
+              >
+                <Bell className="h-4 w-4 stroke-[1.5]" />
               </Link>
-              <Link to="/dashboard" className="btn-primary py-2">
-                <LayoutDashboard className="h-4 w-4" />
+              <Link to="/dashboard" className="btn-primary h-9 px-3.5 py-0 text-[13px]">
+                <LayoutDashboard className="h-4 w-4 stroke-[1.5]" />
                 {profile?.full_name?.split(" ")[0] ?? "Dashboard"}
               </Link>
               {isAdmin && (
-                <Link to="/admin" className="btn-secondary py-2">
-                  <Shield className="h-4 w-4" /> Admin
+                <Link to="/admin" className="btn-outline h-9 px-3.5 py-0 text-[13px]">
+                  <Shield className="h-4 w-4 stroke-[1.5] text-emerald-700" /> Admin
                 </Link>
               )}
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 hover:text-red-600"
-                title="Logout"
+                className="flex h-9 w-9 items-center justify-center rounded-[8px] text-slate-500 transition-colors hover:bg-slate-100 hover:text-red-600"
+                title="Log out"
+                aria-label="Log out"
               >
-                <LogOut className="h-5 w-5" />
+                <LogOut className="h-4 w-4 stroke-[1.5]" />
               </button>
             </>
           ) : (
             <>
-              <Link to="/login" className="btn-outline py-2">
-                Login
+              <Link
+                to="/login"
+                className="px-3 py-1.5 text-[14px] font-medium text-slate-600 transition-colors hover:text-slate-900"
+              >
+                Log in
               </Link>
-              <Link to="/signup" className="btn-primary py-2">
-                Sign Up
+              <Link to="/signup" className="btn-primary h-9 px-4 py-0 text-[13px]">
+                Sign up
               </Link>
             </>
           )}
@@ -112,20 +124,21 @@ export function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="rounded-xl p-2 text-slate-700 hover:bg-slate-100 md:hidden"
+          className="flex h-9 w-9 items-center justify-center rounded-[8px] text-slate-700 hover:bg-slate-100 md:hidden"
+          aria-label="Toggle menu"
         >
-          {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          {mobileOpen ? <X className="h-5 w-5 stroke-[1.5]" /> : <Menu className="h-5 w-5 stroke-[1.5]" />}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 md:hidden">
-          <div className="flex flex-col gap-3 text-sm font-medium">
-            <Link to="/rides" onClick={() => setMobileOpen(false)}>Find Ride</Link>
-            <Link to="/dashboard/offer-ride" onClick={() => setMobileOpen(false)}>Offer a Ride</Link>
-            <Link to="/how-it-works" onClick={() => setMobileOpen(false)}>How It Works</Link>
+        <div className="border-t border-slate-900/[0.08] bg-white px-4 py-4 md:hidden">
+          <div className="flex flex-col gap-3 text-sm font-medium text-slate-700">
+            <Link to="/rides" onClick={() => setMobileOpen(false)}>Find ride</Link>
+            <Link to="/dashboard/offer-ride" onClick={() => setMobileOpen(false)}>Offer a ride</Link>
+            <Link to="/how-it-works" onClick={() => setMobileOpen(false)}>How it works</Link>
             <Link to="/safety" onClick={() => setMobileOpen(false)}>Safety</Link>
-            <Link to="/about" onClick={() => setMobileOpen(false)}>About Us</Link>
+            <Link to="/about" onClick={() => setMobileOpen(false)}>About</Link>
             <Link to="/contact" onClick={() => setMobileOpen(false)}>Contact</Link>
             <div className="mt-2 flex gap-2 border-t border-slate-100 pt-3">
               {user ? (
@@ -134,16 +147,16 @@ export function Navbar() {
                     Dashboard
                   </Link>
                   <button type="button" onClick={handleLogout} className="btn-outline">
-                    Logout
+                    Log out
                   </button>
                 </>
               ) : (
                 <>
                   <Link to="/login" onClick={() => setMobileOpen(false)} className="btn-outline flex-1">
-                    Login
+                    Log in
                   </Link>
                   <Link to="/signup" onClick={() => setMobileOpen(false)} className="btn-primary flex-1">
-                    Sign Up
+                    Sign up
                   </Link>
                 </>
               )}
@@ -157,44 +170,47 @@ export function Navbar() {
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-navy-800 text-slate-300">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+    <footer className="border-t border-slate-900/[0.08] bg-white text-slate-600">
+      <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
         <div>
-          <span className="text-lg font-extrabold text-white">
-            Safar<span className="text-emerald-500">Saathi</span>
-          </span>
-          <p className="mt-2 text-sm text-slate-400">
-            Your Journey. Shared. Peer-to-peer bike & carpooling across Indian intercity routes.
+          <div className="flex items-center gap-2">
+            <BrandMark />
+            <span className="text-base font-semibold text-slate-900">
+              Safar<span className="text-emerald-700">Saathi</span>
+            </span>
+          </div>
+          <p className="mt-3 text-sm text-slate-500">
+            Shared bike and car journeys across Indore and nearby Madhya Pradesh routes.
           </p>
         </div>
         <div>
-          <h4 className="text-sm font-semibold text-white">Platform</h4>
+          <h4 className="text-sm font-medium text-slate-900">Platform</h4>
           <ul className="mt-3 space-y-2 text-sm">
-            <li><Link to="/rides" className="hover:text-white">Find a Ride</Link></li>
-            <li><Link to="/dashboard/offer-ride" className="hover:text-white">Offer a Ride</Link></li>
-            <li><Link to="/how-it-works" className="hover:text-white">How It Works</Link></li>
+            <li><Link to="/rides" className="hover:text-slate-900">Find a ride</Link></li>
+            <li><Link to="/dashboard/offer-ride" className="hover:text-slate-900">Offer a ride</Link></li>
+            <li><Link to="/how-it-works" className="hover:text-slate-900">How it works</Link></li>
           </ul>
         </div>
         <div>
-          <h4 className="text-sm font-semibold text-white">Trust & Safety</h4>
+          <h4 className="text-sm font-medium text-slate-900">Trust and safety</h4>
           <ul className="mt-3 space-y-2 text-sm">
-            <li><Link to="/safety" className="hover:text-white">Safety Center</Link></li>
-            <li><Link to="/about" className="hover:text-white">About Us</Link></li>
-            <li><Link to="/contact" className="hover:text-white">Contact Support</Link></li>
+            <li><Link to="/safety" className="hover:text-slate-900">Safety center</Link></li>
+            <li><Link to="/about" className="hover:text-slate-900">About</Link></li>
+            <li><Link to="/contact" className="hover:text-slate-900">Contact support</Link></li>
           </ul>
         </div>
         <div>
-          <h4 className="text-sm font-semibold text-white">Popular Indore Routes</h4>
-          <ul className="mt-3 space-y-2 text-sm text-slate-400">
-            <li>All Indore → Satsang Ghar (Khandwa Naka)</li>
-            <li>Vijay Nagar → Super Corridor</li>
-            <li>Bhawarkua → Vijay Nagar</li>
-            <li>Indore → Ujjain / Dewas / Bhopal</li>
+          <h4 className="text-sm font-medium text-slate-900">Indore corridors</h4>
+          <ul className="mt-3 space-y-2 text-sm text-slate-500">
+            <li>All Indore to Satsang Ghar (Khandwa Naka)</li>
+            <li>Vijay Nagar to Super Corridor</li>
+            <li>Bhawarkua to Vijay Nagar</li>
+            <li>Indore to Ujjain, Dewas and Bhopal</li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-navy-700 py-4 text-center text-xs text-slate-400">
-        © {new Date().getFullYear()} SafarSaathi. Built for safe peer-to-peer travel in India.
+      <div className="border-t border-slate-900/[0.06] py-5 text-center text-xs text-slate-500">
+        © {new Date().getFullYear()} SafarSaathi · Indore, Madhya Pradesh
       </div>
     </footer>
   );
@@ -219,15 +235,15 @@ function SidebarLink({ to, icon, label, end = false }: { to: string; icon: React
       end={end}
       className={({ isActive }) =>
         cn(
-          "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition",
+          "flex h-9 items-center gap-2.5 rounded-[8px] px-3 text-[14px] font-medium transition-colors duration-150 ease-calm",
           isActive
-            ? "bg-navy-700 text-white shadow-sm"
+            ? "bg-navy-700 text-white"
             : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
         )
       }
     >
-      {icon}
-      <span>{label}</span>
+      <span className="flex w-5 shrink-0 items-center justify-center">{icon}</span>
+      <span className="truncate">{label}</span>
     </NavLink>
   );
 }
@@ -237,21 +253,25 @@ export function DashboardLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:px-8">
-        <aside className="hidden w-64 shrink-0 lg:block">
-          <div className="card sticky top-24 space-y-1 p-3">
-            <SidebarLink to="/dashboard" end icon={<LayoutDashboard className="h-4 w-4" />} label="Dashboard" />
-            <SidebarLink to="/dashboard/profile" icon={<User className="h-4 w-4" />} label="My Profile" />
-            <SidebarLink to="/dashboard/vehicles" icon={<Car className="h-4 w-4" />} label="My Vehicles" />
-            <SidebarLink to="/dashboard/offer-ride" icon={<PlusCircle className="h-4 w-4" />} label="Offer a Ride" />
-            <SidebarLink to="/dashboard/my-rides" icon={<Search className="h-4 w-4" />} label="Published Rides" />
-            <SidebarLink to="/dashboard/bookings" icon={<Ticket className="h-4 w-4" />} label="My Bookings" />
-            <SidebarLink to="/dashboard/messages" icon={<MessageSquare className="h-4 w-4" />} label="Messages" />
-            <SidebarLink to="/dashboard/notifications" icon={<Bell className="h-4 w-4" />} label="Notifications" />
-            <SidebarLink to="/dashboard/reviews" icon={<Star className="h-4 w-4" />} label="Reviews" />
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1 gap-6 px-4 py-6 sm:px-6 lg:px-8">
+        <aside className="hidden w-[248px] shrink-0 lg:block">
+          <div className="card sticky top-20 p-3">
+            <p className="mb-2 px-3 pt-1 text-xs font-medium text-slate-500">Traveller menu</p>
+            <div className="flex flex-col gap-0.5">
+              <SidebarLink to="/dashboard" end icon={<LayoutDashboard className="h-4 w-4 stroke-[1.5]" />} label="Overview" />
+              <SidebarLink to="/dashboard/profile" icon={<User className="h-4 w-4 stroke-[1.5]" />} label="Profile" />
+              <SidebarLink to="/dashboard/vehicles" icon={<Car className="h-4 w-4 stroke-[1.5]" />} label="Vehicles" />
+              <SidebarLink to="/dashboard/offer-ride" icon={<PlusCircle className="h-4 w-4 stroke-[1.5]" />} label="Offer a ride" />
+              <SidebarLink to="/dashboard/my-rides" icon={<Search className="h-4 w-4 stroke-[1.5]" />} label="Published rides" />
+              <SidebarLink to="/dashboard/bookings" icon={<Ticket className="h-4 w-4 stroke-[1.5]" />} label="Bookings" />
+              <SidebarLink to="/dashboard/messages" icon={<MessageSquare className="h-4 w-4 stroke-[1.5]" />} label="Messages" />
+              <SidebarLink to="/dashboard/notifications" icon={<Bell className="h-4 w-4 stroke-[1.5]" />} label="Notifications" />
+              <SidebarLink to="/dashboard/reviews" icon={<Star className="h-4 w-4 stroke-[1.5]" />} label="Reviews" />
+            </div>
             {isAdmin && (
-              <div className="mt-3 border-t border-slate-100 pt-3">
-                <SidebarLink to="/admin" icon={<Shield className="h-4 w-4 text-emerald-600" />} label="Admin Console" />
+              <div className="mt-4 border-t border-slate-900/[0.06] pt-3">
+                <p className="mb-2 px-3 text-xs font-medium text-slate-500">Administration</p>
+                <SidebarLink to="/admin" icon={<Shield className="h-4 w-4 stroke-[1.5]" />} label="Admin console" />
               </div>
             )}
           </div>
@@ -262,8 +282,8 @@ export function DashboardLayout() {
               { to: "/dashboard", label: "Overview" },
               { to: "/dashboard/profile", label: "Profile" },
               { to: "/dashboard/vehicles", label: "Vehicles" },
-              { to: "/dashboard/offer-ride", label: "Offer Ride" },
-              { to: "/dashboard/my-rides", label: "My Rides" },
+              { to: "/dashboard/offer-ride", label: "Offer ride" },
+              { to: "/dashboard/my-rides", label: "My rides" },
               { to: "/dashboard/bookings", label: "Bookings" },
               { to: "/dashboard/messages", label: "Messages" },
               { to: "/dashboard/notifications", label: "Alerts" },
@@ -275,8 +295,8 @@ export function DashboardLayout() {
                 end={item.to === "/dashboard"}
                 className={({ isActive }) =>
                   cn(
-                    "whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold",
-                    isActive ? "bg-navy-700 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200",
+                    "whitespace-nowrap rounded-[8px] px-3 py-1.5 text-xs font-medium transition-colors",
+                    isActive ? "bg-navy-700 text-white" : "bg-white text-slate-600 ring-1 ring-slate-900/10",
                   )
                 }
               >
@@ -295,19 +315,19 @@ export function AdminLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:px-8">
-        <aside className="hidden w-64 shrink-0 lg:block">
-          <div className="card sticky top-24 space-y-1 p-3">
-            <div className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-emerald-700">
-              Admin Console
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1 gap-6 px-4 py-6 sm:px-6 lg:px-8">
+        <aside className="hidden w-[248px] shrink-0 lg:block">
+          <div className="card sticky top-20 p-3">
+            <p className="mb-2 px-3 pt-1 text-xs font-medium text-slate-500">Admin console</p>
+            <div className="flex flex-col gap-0.5">
+              <SidebarLink to="/admin" end icon={<ShieldAlert className="h-4 w-4 stroke-[1.5]" />} label="Overview" />
+              <SidebarLink to="/admin/verification" icon={<CheckSquare className="h-4 w-4 stroke-[1.5]" />} label="Verifications" />
+              <SidebarLink to="/admin/users" icon={<Users className="h-4 w-4 stroke-[1.5]" />} label="Users" />
+              <SidebarLink to="/admin/rides" icon={<Car className="h-4 w-4 stroke-[1.5]" />} label="Rides" />
+              <SidebarLink to="/admin/bookings" icon={<Ticket className="h-4 w-4 stroke-[1.5]" />} label="Bookings" />
+              <SidebarLink to="/admin/reports" icon={<Flag className="h-4 w-4 stroke-[1.5]" />} label="Reports & SOS" />
+              <SidebarLink to="/admin/analytics" icon={<BarChart3 className="h-4 w-4 stroke-[1.5]" />} label="Analytics" />
             </div>
-            <SidebarLink to="/admin" end icon={<ShieldAlert className="h-4 w-4" />} label="Admin Dashboard" />
-            <SidebarLink to="/admin/verification" icon={<CheckSquare className="h-4 w-4" />} label="Verifications" />
-            <SidebarLink to="/admin/users" icon={<Users className="h-4 w-4" />} label="Users" />
-            <SidebarLink to="/admin/rides" icon={<Car className="h-4 w-4" />} label="Rides" />
-            <SidebarLink to="/admin/bookings" icon={<Ticket className="h-4 w-4" />} label="Bookings" />
-            <SidebarLink to="/admin/reports" icon={<Flag className="h-4 w-4" />} label="Reports & SOS" />
-            <SidebarLink to="/admin/analytics" icon={<BarChart3 className="h-4 w-4" />} label="Analytics" />
           </div>
         </aside>
         <main className="min-w-0 flex-1">

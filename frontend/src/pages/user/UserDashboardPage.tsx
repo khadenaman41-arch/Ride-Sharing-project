@@ -51,89 +51,91 @@ export function UserDashboardPage() {
       <div className="card flex flex-wrap items-center justify-between gap-4 p-6">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-navy-800">
-              Welcome, {profile?.full_name ?? "Traveller"}
-            </h1>
+            <h1 className="text-2xl font-medium text-slate-900">Traveller overview</h1>
             <VerifiedBadge verified={profile?.verification_status === "verified"} />
             {profile && <StatusPill status={profile.verification_status} />}
           </div>
           <p className="mt-1 text-sm text-slate-600">
-            Manage your vehicles, publish intercity rides, and track your bookings.
+            {profile?.full_name ?? "Member"} · {profile?.city ?? "Indore"}
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
           <button
             type="button"
             onClick={() => setSosOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2 text-sm font-semibold text-red-700 hover:bg-red-100"
+            className="inline-flex items-center gap-2 rounded-[10px] border border-red-200 bg-red-50/70 px-3.5 py-2 text-sm font-medium text-red-700 transition-colors hover:bg-red-100"
           >
-            <ShieldAlert className="h-4 w-4" /> Safety SOS
+            <ShieldAlert className="h-4 w-4 stroke-[1.5]" /> Safety SOS
           </button>
           <Link to="/rides" className="btn-outline">
-            <Search className="h-4 w-4" /> Find Ride
+            <Search className="h-4 w-4 stroke-[1.5]" /> Find ride
           </Link>
-          <Link to="/dashboard/offer-ride" className="btn-secondary">
-            <PlusCircle className="h-4 w-4" /> Offer Ride
+          <Link to="/dashboard/offer-ride" className="btn-primary">
+            <PlusCircle className="h-4 w-4 stroke-[1.5]" /> Offer ride
           </Link>
         </div>
       </div>
 
-      {/* Verification Reminder */}
       {profile?.verification_status !== "verified" && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
-          <strong>Complete Your Verification:</strong> Verify your mobile number in{" "}
-          <Link to="/dashboard/profile" className="font-semibold underline">
-            My Profile
+        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-sm text-amber-900">
+          Complete verification in{" "}
+          <Link to="/dashboard/profile" className="font-medium underline">
+            Profile
           </Link>{" "}
           and upload your vehicle documents in{" "}
-          <Link to="/dashboard/vehicles" className="font-semibold underline">
-            My Vehicles
+          <Link to="/dashboard/vehicles" className="font-medium underline">
+            Vehicles
           </Link>{" "}
-          to unlock ride publishing. You can already search and request rides as a seeker.
+          to publish rides. You can already search and request rides as a passenger.
         </div>
       )}
 
-      {/* Metrics */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="card p-5">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-semibold uppercase">Active Rides</span>
-            <Car className="h-5 w-5 text-navy-700" />
+            <span className="text-xs font-medium">Active rides</span>
+            <Car className="h-4 w-4 stroke-[1.5]" />
           </div>
-          <p className="mt-2 text-3xl font-extrabold text-navy-800">{activeRides}</p>
-          <p className="mt-1 text-xs text-slate-500">{vehicles.length} vehicle(s) registered</p>
+          <p className="mt-2 font-mono text-[28px] font-medium leading-none text-slate-900 tabular">
+            {activeRides}
+          </p>
+          <p className="mt-2 text-xs text-slate-500 tabular">{vehicles.length} vehicle(s) registered</p>
         </div>
 
         <div className="card p-5">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-semibold uppercase">Active Bookings</span>
-            <Ticket className="h-5 w-5 text-emerald-600" />
+            <span className="text-xs font-medium">Active bookings</span>
+            <Ticket className="h-4 w-4 stroke-[1.5]" />
           </div>
-          <p className="mt-2 text-3xl font-extrabold text-navy-800">{activeBookings}</p>
-          <p className="mt-1 text-xs text-slate-500">{myBookings.length} total booking(s)</p>
+          <p className="mt-2 font-mono text-[28px] font-medium leading-none text-slate-900 tabular">
+            {activeBookings}
+          </p>
+          <p className="mt-2 text-xs text-slate-500 tabular">{myBookings.length} total booking(s)</p>
         </div>
 
         <div className="card p-5">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-semibold uppercase">Rating</span>
-            <Star className="h-5 w-5 text-amber-500" />
+            <span className="text-xs font-medium">Trust rating</span>
+            <Star className="h-4 w-4 stroke-[1.5]" />
           </div>
-          <p className="mt-2 text-3xl font-extrabold text-navy-800">
+          <p className="mt-2 font-mono text-[28px] font-medium leading-none text-slate-900 tabular">
             {Number(profile?.average_rating ?? 0).toFixed(1)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-slate-500 tabular">
             {profile?.completed_rides_count ?? 0} completed rides
           </p>
         </div>
 
         <div className="card p-5">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-semibold uppercase">Unread Alerts</span>
-            <Bell className="h-5 w-5 text-accent-500" />
+            <span className="text-xs font-medium">Unread alerts</span>
+            <Bell className="h-4 w-4 stroke-[1.5]" />
           </div>
-          <p className="mt-2 text-3xl font-extrabold text-navy-800">{unreadCount}</p>
-          <Link to="/dashboard/notifications" className="mt-1 inline-block text-xs font-semibold text-navy-700 hover:underline">
-            View notifications →
+          <p className="mt-2 font-mono text-[28px] font-medium leading-none text-slate-900 tabular">
+            {unreadCount}
+          </p>
+          <Link to="/dashboard/notifications" className="mt-2 inline-block text-xs font-medium text-navy-700 hover:underline">
+            View notifications
           </Link>
         </div>
       </div>
