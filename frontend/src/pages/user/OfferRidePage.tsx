@@ -11,6 +11,7 @@ import {
   CalendarClock,
   Car,
   CheckCircle2,
+  HeartHandshake,
   IndianRupee,
   Luggage,
   MapPin,
@@ -29,7 +30,7 @@ import { offerRideSchema } from "../../schemas";
 import { getMyVehicles, publishRideWithStops } from "../../services/api";
 import { LocationInput, RoutePreviewCard } from "../../components/maps/LocationInput";
 import { haversineDistanceKm } from "../../lib/maps";
-import { cn, formatINR, getErrorMessage } from "../../lib/utils";
+import { cn, formatFare, formatINR, getErrorMessage } from "../../lib/utils";
 
 type OfferRideValues = z.infer<typeof offerRideSchema>;
 
@@ -43,6 +44,7 @@ interface IndorePreset {
   destination_lat: number;
   destination_lng: number;
   duration_mins: number;
+  payment_mode: "expense_share" | "no_payment";
   suggested_price: number;
   stops: Array<{
     location_name: string;
@@ -55,6 +57,108 @@ interface IndorePreset {
 
 const INDORE_PRESETS: IndorePreset[] = [
   {
+    label: "Vijay Nagar → Satsang Ghar (Khandwa Naka)",
+    origin_name: "Vijay Nagar, Indore",
+    origin_lat: 22.7533,
+    origin_lng: 75.8937,
+    pickup_location: "C21 Mall Gate, Vijay Nagar, Indore",
+    destination_name: "Radha Soami Satsang Ghar, Khandwa Naka, Indore",
+    destination_lat: 22.6775,
+    destination_lng: 75.8863,
+    duration_mins: 30,
+    payment_mode: "no_payment",
+    suggested_price: 0,
+    stops: [
+      {
+        location_name: "Palasia, Indore",
+        lat: 22.7244,
+        lng: 75.8839,
+        estimated_arrival_offset_mins: 10,
+        price_from_origin: 0,
+      },
+      {
+        location_name: "Bhawarkua, Indore",
+        lat: 22.6926,
+        lng: 75.8676,
+        estimated_arrival_offset_mins: 20,
+        price_from_origin: 0,
+      },
+    ],
+  },
+  {
+    label: "Rajwada → Satsang Ghar (Khandwa Naka)",
+    origin_name: "Rajwada, Indore",
+    origin_lat: 22.7186,
+    origin_lng: 75.8554,
+    pickup_location: "Rajwada Palace Main Gate, Indore",
+    destination_name: "Radha Soami Satsang Ghar, Khandwa Naka, Indore",
+    destination_lat: 22.6775,
+    destination_lng: 75.8863,
+    duration_mins: 22,
+    payment_mode: "no_payment",
+    suggested_price: 0,
+    stops: [
+      {
+        location_name: "Navlakha, Indore",
+        lat: 22.701,
+        lng: 75.8768,
+        estimated_arrival_offset_mins: 12,
+        price_from_origin: 0,
+      },
+    ],
+  },
+  {
+    label: "Super Corridor → Satsang Ghar (Khandwa Naka)",
+    origin_name: "Super Corridor, Indore",
+    origin_lat: 22.7712,
+    origin_lng: 75.8095,
+    pickup_location: "TCS Gate, Super Corridor, Indore",
+    destination_name: "Radha Soami Satsang Ghar, Khandwa Naka, Indore",
+    destination_lat: 22.6775,
+    destination_lng: 75.8863,
+    duration_mins: 40,
+    payment_mode: "expense_share",
+    suggested_price: 50,
+    stops: [
+      {
+        location_name: "Indore Airport",
+        lat: 22.7218,
+        lng: 75.8011,
+        estimated_arrival_offset_mins: 12,
+        price_from_origin: 20,
+      },
+      {
+        location_name: "Annapurna Road, Indore",
+        lat: 22.6948,
+        lng: 75.839,
+        estimated_arrival_offset_mins: 22,
+        price_from_origin: 35,
+      },
+    ],
+  },
+  {
+    label: "Rau / IIM → Satsang Ghar (Khandwa Naka)",
+    origin_name: "Rau / IIM Indore",
+    origin_lat: 22.6345,
+    origin_lng: 75.804,
+    pickup_location: "Rau Circle, Indore",
+    destination_name: "Radha Soami Satsang Ghar, Khandwa Naka, Indore",
+    destination_lat: 22.6775,
+    destination_lng: 75.8863,
+    duration_mins: 25,
+    payment_mode: "no_payment",
+    suggested_price: 0,
+    stops: [
+      {
+        location_name: "Tejaji Nagar, Indore",
+        lat: 22.6584,
+        lng: 75.8898,
+        estimated_arrival_offset_mins: 15,
+        price_from_origin: 0,
+      },
+    ],
+  },
+  {
     label: "Vijay Nagar → Super Corridor",
     origin_name: "Vijay Nagar, Indore",
     origin_lat: 22.7533,
@@ -64,6 +168,7 @@ const INDORE_PRESETS: IndorePreset[] = [
     destination_lat: 22.7712,
     destination_lng: 75.8095,
     duration_mins: 28,
+    payment_mode: "expense_share",
     suggested_price: 50,
     stops: [
       {
@@ -85,6 +190,7 @@ const INDORE_PRESETS: IndorePreset[] = [
     destination_lat: 22.7533,
     destination_lng: 75.8937,
     duration_mins: 25,
+    payment_mode: "expense_share",
     suggested_price: 60,
     stops: [
       {
@@ -104,55 +210,6 @@ const INDORE_PRESETS: IndorePreset[] = [
     ],
   },
   {
-    label: "Palasia → Rau / IIM",
-    origin_name: "Palasia, Indore",
-    origin_lat: 22.7244,
-    origin_lng: 75.8839,
-    pickup_location: "56 Dukan / Palasia Square, Indore",
-    destination_name: "Rau / IIM Indore",
-    destination_lat: 22.6345,
-    destination_lng: 75.804,
-    duration_mins: 35,
-    suggested_price: 70,
-    stops: [
-      {
-        location_name: "Rajwada, Indore",
-        lat: 22.7186,
-        lng: 75.8554,
-        estimated_arrival_offset_mins: 10,
-        price_from_origin: 35,
-      },
-      {
-        location_name: "Rajendra Nagar, Indore",
-        lat: 22.6776,
-        lng: 75.8364,
-        estimated_arrival_offset_mins: 22,
-        price_from_origin: 50,
-      },
-    ],
-  },
-  {
-    label: "Indore → Pithampur",
-    origin_name: "Indore Junction",
-    origin_lat: 22.7177,
-    origin_lng: 75.8682,
-    pickup_location: "Platform 1 Exit, Indore Junction",
-    destination_name: "Pithampur",
-    destination_lat: 22.6079,
-    destination_lng: 75.6911,
-    duration_mins: 50,
-    suggested_price: 90,
-    stops: [
-      {
-        location_name: "Rau / IIM Indore",
-        lat: 22.6345,
-        lng: 75.804,
-        estimated_arrival_offset_mins: 25,
-        price_from_origin: 50,
-      },
-    ],
-  },
-  {
     label: "Indore → Ujjain",
     origin_name: "Indore",
     origin_lat: 22.7196,
@@ -162,6 +219,7 @@ const INDORE_PRESETS: IndorePreset[] = [
     destination_lat: 23.1765,
     destination_lng: 75.7885,
     duration_mins: 75,
+    payment_mode: "expense_share",
     suggested_price: 140,
     stops: [
       {
@@ -233,6 +291,7 @@ export function OfferRidePage() {
       departure_time: "09:00",
       estimated_duration_mins: 28,
       total_seats: 1,
+      payment_mode: "expense_share",
       price_per_seat: 50,
       luggage_policy: "Small backpack only",
       helmet_provided: true,
@@ -279,6 +338,7 @@ export function OfferRidePage() {
     setValue("destination_lng", preset.destination_lng);
     setValue("pickup_location", preset.pickup_location);
     setValue("estimated_duration_mins", preset.duration_mins);
+    setValue("payment_mode", preset.payment_mode);
     setValue("price_per_seat", preset.suggested_price);
     replaceStops(preset.stops);
   };
@@ -324,7 +384,8 @@ export function OfferRidePage() {
         pickup_location: formVals.pickup_location,
         departure_at: departureDate.toISOString(),
         total_seats: selectedVehicle?.vehicle_type === "bike" ? 1 : formVals.total_seats,
-        price_per_seat: formVals.price_per_seat,
+        price_per_seat: formVals.payment_mode === "no_payment" ? 0 : formVals.price_per_seat,
+        payment_mode: formVals.payment_mode,
         luggage_policy: formVals.luggage_policy,
         instructions: formVals.instructions,
         helmet_provided: formVals.helmet_provided,
@@ -487,6 +548,7 @@ export function OfferRidePage() {
               )}
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {[
+                  "Radha Soami Satsang Ghar Gate, Khandwa Naka",
                   "C21 Mall Gate, Vijay Nagar",
                   "Bhawarkua Square",
                   "56 Dukan, Palasia",
@@ -637,6 +699,57 @@ export function OfferRidePage() {
               )}
             </div>
 
+            <div className="mt-5">
+              <label className="block text-sm font-medium text-slate-700">Payment Mode</label>
+              <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setValue("payment_mode", "expense_share");
+                    if (Number(values.price_per_seat) === 0) {
+                      setValue("price_per_seat", recommendedFare);
+                    }
+                  }}
+                  className={cn(
+                    "flex items-center gap-3 rounded-2xl border p-3.5 text-left transition",
+                    values.payment_mode === "expense_share"
+                      ? "border-navy-700 bg-navy-50/70 ring-2 ring-navy-700/20"
+                      : "border-slate-200 hover:border-slate-300",
+                  )}
+                >
+                  <div className="rounded-xl bg-navy-100 p-2 text-navy-700">
+                    <IndianRupee className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-slate-900">Expense Share (Paid)</p>
+                    <p className="text-xs text-slate-500">Split fuel or toll charges per seat</p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setValue("payment_mode", "no_payment");
+                    setValue("price_per_seat", 0);
+                  }}
+                  className={cn(
+                    "flex items-center gap-3 rounded-2xl border p-3.5 text-left transition",
+                    values.payment_mode === "no_payment"
+                      ? "border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-500/25"
+                      : "border-slate-200 hover:border-slate-300",
+                  )}
+                >
+                  <div className="rounded-xl bg-emerald-100 p-2 text-emerald-700">
+                    <HeartHandshake className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-slate-900">No Payment Mode (Free)</p>
+                    <p className="text-xs text-slate-500">₹0 · Seva / free community ride</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <div>
                 <label className="block text-sm font-medium text-slate-700">
@@ -680,24 +793,32 @@ export function OfferRidePage() {
                   <label className="block text-sm font-medium text-slate-700">
                     Price Per Passenger (₹)
                   </label>
-                  <button
-                    type="button"
-                    onClick={() => setValue("price_per_seat", recommendedFare)}
-                    className="text-xs font-semibold text-emerald-700 hover:underline"
-                  >
-                    Suggested: ₹{recommendedFare}
-                  </button>
+                  {values.payment_mode !== "no_payment" && (
+                    <button
+                      type="button"
+                      onClick={() => setValue("price_per_seat", recommendedFare)}
+                      className="text-xs font-semibold text-emerald-700 hover:underline"
+                    >
+                      Suggested: ₹{recommendedFare}
+                    </button>
+                  )}
                 </div>
                 <div className="relative mt-1.5">
                   <IndianRupee className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
                     type="number"
-                    min={10}
+                    min={values.payment_mode === "no_payment" ? 0 : 10}
                     max={50000}
+                    disabled={values.payment_mode === "no_payment"}
                     {...register("price_per_seat")}
                     className="input-field pl-9 font-bold"
                   />
                 </div>
+                {values.payment_mode === "no_payment" && (
+                  <p className="mt-1 text-xs font-medium text-emerald-700">
+                    No Payment selected — passengers travel completely free (₹0).
+                  </p>
+                )}
                 {errors.price_per_seat && (
                   <p className="mt-1 text-xs text-red-600">{errors.price_per_seat.message}</p>
                 )}
@@ -874,17 +995,19 @@ export function OfferRidePage() {
               <div className="mt-4 flex items-center justify-between rounded-xl bg-slate-50 p-3.5">
                 <div>
                   <p className="text-xs text-slate-500">Per passenger</p>
-                  <p className="text-2xl font-extrabold text-navy-800">
-                    {formatINR(Number(values.price_per_seat || 0))}
+                  <p className="text-xl font-extrabold text-navy-800">
+                    {formatFare(Number(values.price_per_seat || 0), values.payment_mode)}
                   </p>
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-slate-500">Total share potential</p>
                   <p className="text-base font-bold text-emerald-700">
-                    {formatINR(
-                      Number(values.price_per_seat || 0) *
-                        (isBike ? 1 : Number(values.total_seats || 1)),
-                    )}
+                    {values.payment_mode === "no_payment"
+                      ? "Free Seva Ride"
+                      : formatINR(
+                          Number(values.price_per_seat || 0) *
+                            (isBike ? 1 : Number(values.total_seats || 1)),
+                        )}
                   </p>
                 </div>
               </div>

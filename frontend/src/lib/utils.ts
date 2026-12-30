@@ -6,6 +6,13 @@ export function formatINR(amount: number): string {
   }).format(amount);
 }
 
+export function formatFare(amount: number, paymentMode?: string): string {
+  if (paymentMode === "no_payment" || Number(amount) <= 0) {
+    return "Free · No Payment";
+  }
+  return formatINR(amount);
+}
+
 export function formatDateTime(isoString: string): string {
   return new Intl.DateTimeFormat("en-IN", {
     dateStyle: "medium",

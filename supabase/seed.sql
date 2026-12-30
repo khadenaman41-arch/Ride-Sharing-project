@@ -17,6 +17,10 @@ DECLARE
   v_ride_bwk_vn uuid := '33333333-3333-4333-8333-333333333305';
   v_ride_pal_rau uuid := '33333333-3333-4333-8333-333333333306';
   v_ride_ind_ptm uuid := '33333333-3333-4333-8333-333333333307';
+  v_ride_vn_rssb uuid := '33333333-3333-4333-8333-333333333308';
+  v_ride_rw_rssb uuid := '33333333-3333-4333-8333-333333333309';
+  v_ride_sc_rssb uuid := '33333333-3333-4333-8333-333333333310';
+  v_ride_rau_rssb uuid := '33333333-3333-4333-8333-333333333311';
 BEGIN
   -- 1. Create sample auth users (password: DevPass@123! for local testing only)
   INSERT INTO auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data, created_at, updated_at)
@@ -122,6 +126,47 @@ BEGIN
     )
   ON CONFLICT (id) DO NOTHING;
 
+  INSERT INTO public.rides (
+    id, provider_id, vehicle_id, origin_name, origin_lat, origin_lng,
+    destination_name, destination_lat, destination_lng, pickup_location,
+    departure_at, estimated_duration_mins, total_seats, available_seats,
+    price_per_seat, payment_mode, luggage_policy, instructions, helmet_provided, status
+  )
+  VALUES
+    (
+      v_ride_vn_rssb, v_provider_car, v_car_id,
+      'Vijay Nagar, Indore', 22.7533, 75.8937,
+      'Radha Soami Satsang Ghar, Khandwa Naka, Indore', 22.6775, 75.8863,
+      'C21 Mall Gate, Vijay Nagar, Indore',
+      now() + INTERVAL '8 hours', 30, 3, 3,
+      0.00, 'no_payment', 'Small bag only', 'Free Seva Ride to Radha Soami Satsang Ghar via Palasia and Bhawarkua. No payment required.', false, 'active'
+    ),
+    (
+      v_ride_rw_rssb, v_provider_bike, v_bike_id,
+      'Rajwada, Indore', 22.7186, 75.8554,
+      'Radha Soami Satsang Ghar, Khandwa Naka, Indore', 22.6775, 75.8863,
+      'Rajwada Palace Main Gate, Indore',
+      now() + INTERVAL '9 hours', 22, 1, 1,
+      0.00, 'no_payment', 'Small bag only', 'No Payment bike ride to Khandwa Naka Satsang Ghar. Extra helmet available.', true, 'active'
+    ),
+    (
+      v_ride_sc_rssb, v_provider_car, v_car_id,
+      'Super Corridor, Indore', 22.7712, 75.8095,
+      'Radha Soami Satsang Ghar, Khandwa Naka, Indore', 22.6775, 75.8863,
+      'TCS Gate, Super Corridor, Indore',
+      now() + INTERVAL '11 hours', 40, 3, 3,
+      50.00, 'expense_share', 'Small backpack allowed', 'Via Airport, Annapurna Road, and Rajendra Nagar to Khandwa Naka Satsang Ghar.', false, 'active'
+    ),
+    (
+      v_ride_rau_rssb, v_provider_bike, v_bike_id,
+      'Rau / IIM Indore', 22.6345, 75.8040,
+      'Radha Soami Satsang Ghar, Khandwa Naka, Indore', 22.6775, 75.8863,
+      'Rau Circle, Indore',
+      now() + INTERVAL '12 hours', 25, 1, 1,
+      0.00, 'no_payment', 'Small bag only', 'Free ride via Tejaji Nagar Bypass to Khandwa Naka Satsang Ghar.', true, 'active'
+    )
+  ON CONFLICT (id) DO NOTHING;
+
   -- 5. Intermediate stops inside Indore & highway corridors
   INSERT INTO public.ride_stops (ride_id, stop_order, location_name, lat, lng, estimated_arrival_offset_mins, price_from_origin)
   VALUES
@@ -131,6 +176,13 @@ BEGIN
     (v_ride_pal_rau, 1, 'Rajwada, Indore', 22.7186, 75.8554, 10, 35.00),
     (v_ride_pal_rau, 2, 'Rajendra Nagar, Indore', 22.6776, 75.8364, 22, 50.00),
     (v_ride_ind_ptm, 1, 'Rau / IIM Indore', 22.6345, 75.8040, 25, 50.00),
+    (v_ride_vn_rssb, 1, 'Palasia, Indore', 22.7244, 75.8839, 10, 0.00),
+    (v_ride_vn_rssb, 2, 'Bhawarkua, Indore', 22.6926, 75.8676, 20, 0.00),
+    (v_ride_rw_rssb, 1, 'Navlakha, Indore', 22.7010, 75.8768, 12, 0.00),
+    (v_ride_sc_rssb, 1, 'Indore Airport', 22.7218, 75.8011, 12, 20.00),
+    (v_ride_sc_rssb, 2, 'Annapurna Road, Indore', 22.6948, 75.8390, 22, 35.00),
+    (v_ride_sc_rssb, 3, 'Rajendra Nagar, Indore', 22.6776, 75.8364, 30, 40.00),
+    (v_ride_rau_rssb, 1, 'Tejaji Nagar, Indore', 22.6584, 75.8898, 15, 0.00),
     (v_ride_ind_bpl, 1, 'Dewas', 22.9676, 76.0534, 45, 120.00),
     (v_ride_ind_bpl, 2, 'Sehore', 23.2032, 77.0844, 155, 310.00),
     (v_ride_bpl_btl, 1, 'Itarsi', 22.6143, 77.7625, 120, 260.00)

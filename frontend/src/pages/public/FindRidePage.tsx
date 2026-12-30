@@ -14,7 +14,7 @@ import {
 import { searchMatchingRides } from "../../services/api";
 import { LocationInput } from "../../components/maps/LocationInput";
 import { CardSkeleton, EmptyState, ErrorState, VerifiedBadge } from "../../components/shared/StatusUI";
-import { formatDateOnly, formatINR, formatTimeOnly, getErrorMessage } from "../../lib/utils";
+import { formatDateOnly, formatFare, formatTimeOnly, getErrorMessage } from "../../lib/utils";
 import type { VehicleType } from "../../types/domain";
 
 const PAGE_SIZE = 10;
@@ -102,11 +102,13 @@ export function FindRidePage() {
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {[
+            { label: "All Rides → Satsang Ghar (Khandwa Naka)", from: "", to: "Radha Soami Satsang Ghar, Khandwa Naka, Indore" },
+            { label: "Vijay Nagar → Satsang Ghar", from: "Vijay Nagar, Indore", to: "Radha Soami Satsang Ghar, Khandwa Naka, Indore" },
+            { label: "Rajwada → Satsang Ghar", from: "Rajwada, Indore", to: "Radha Soami Satsang Ghar, Khandwa Naka, Indore" },
+            { label: "Super Corridor → Satsang Ghar", from: "Super Corridor, Indore", to: "Radha Soami Satsang Ghar, Khandwa Naka, Indore" },
+            { label: "Rau / IIM → Satsang Ghar", from: "Rau / IIM Indore", to: "Radha Soami Satsang Ghar, Khandwa Naka, Indore" },
             { label: "Vijay Nagar → Super Corridor", from: "Vijay Nagar, Indore", to: "Super Corridor, Indore" },
             { label: "Bhawarkua → Vijay Nagar", from: "Bhawarkua, Indore", to: "Vijay Nagar, Indore" },
-            { label: "Palasia → Rau / IIM", from: "Palasia, Indore", to: "Rau / IIM Indore" },
-            { label: "Indore → Pithampur", from: "Indore Junction", to: "Pithampur" },
-            { label: "Indore → Ujjain", from: "Indore", to: "Ujjain" },
           ].map((preset) => (
             <button
               key={preset.label}
@@ -206,14 +208,26 @@ export function FindRidePage() {
             <input
               type="number"
               min={0}
-              placeholder="500"
+              placeholder="0 = Free"
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
               className="input-field mt-1"
             />
           </div>
         </div>
-        <div className="flex items-end">
+        <div className="flex flex-col justify-end gap-1.5">
+          <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-emerald-700">
+            <input
+              type="checkbox"
+              checked={maxPrice === "0"}
+              onChange={(e) => {
+                setMaxPrice(e.target.checked ? "0" : "");
+                setPage(0);
+              }}
+              className="h-3.5 w-3.5 rounded border-slate-300 text-emerald-600"
+            />
+            Free / No Payment only
+          </label>
           <button type="submit" className="btn-primary w-full">
             <Filter className="h-4 w-4" /> Search
           </button>
@@ -319,8 +333,21 @@ export function FindRidePage() {
 
                 <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-4 md:flex-col md:items-end md:border-t-0 md:pt-0">
                   <div className="text-right">
-                    <p className="text-2xl font-extrabold text-navy-800">{formatINR(ride.price_per_seat)}</p>
-                    <p className="text-xs text-slate-500">per passenger</p>
+                    {ride.payment_mode === "no_payment" || Number(ride.price_per_seat) === 0 ? (
+                      <>
+                        <span className="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+                          No Payment
+                        </span>
+                        <p className="mt-1 text-xl font-extrabold text-emerald-700">Free Ride</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-2xl font-extrabold text-navy-800">
+                          {formatFare(ride.price_per_seat, ride.payment_mode)}
+                        </p>
+                        <p className="text-xs text-slate-500">per passenger</p>
+                      </>
+                    )}
                   </div>
                   <Link to={`/rides/${ride.ride_id}`} className="btn-primary">
                     View Details

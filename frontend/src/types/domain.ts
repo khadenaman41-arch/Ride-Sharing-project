@@ -2,6 +2,7 @@ export type VerificationStatus = "unverified" | "pending" | "verified" | "reject
 export type VehicleType = "bike" | "car";
 export type VehicleDocType = "rc" | "insurance" | "driving_license" | "id_proof";
 export type RideStatus = "draft" | "active" | "fully_booked" | "started" | "completed" | "cancelled";
+export type PaymentMode = "expense_share" | "no_payment";
 export type BookingStatus = "pending" | "accepted" | "rejected" | "cancelled" | "completed";
 export type AdminRoleType = "super_admin" | "moderator" | "verifier";
 export type ReportStatus = "open" | "under_review" | "resolved" | "dismissed";
@@ -106,6 +107,7 @@ export interface Ride {
   total_seats: number;
   available_seats: number;
   price_per_seat: number;
+  payment_mode: PaymentMode;
   luggage_policy: string;
   instructions: string | null;
   helmet_provided: boolean;
@@ -138,6 +140,7 @@ export interface MatchedRideCard {
   available_seats: number;
   total_seats: number;
   price_per_seat: number;
+  payment_mode: PaymentMode;
   luggage_policy: string;
   helmet_provided: boolean;
   origin_distance_km: number;

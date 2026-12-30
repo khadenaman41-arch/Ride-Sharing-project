@@ -19,7 +19,7 @@ import { useAuth } from "../../app/providers/AuthProvider";
 import { useToast } from "../../app/providers/ToastProvider";
 import { RoutePreviewCard } from "../../components/maps/LocationInput";
 import { CardSkeleton, ErrorState, StatusPill, VerifiedBadge } from "../../components/shared/StatusUI";
-import { formatDateTime, formatINR, getErrorMessage } from "../../lib/utils";
+import { formatDateTime, formatFare, getErrorMessage } from "../../lib/utils";
 import { supabase } from "../../lib/supabase";
 
 export function RideDetailsPage() {
@@ -268,8 +268,14 @@ export function RideDetailsPage() {
           <div className="card sticky top-24 p-6">
             <div className="flex items-baseline justify-between border-b border-slate-100 pb-4">
               <div>
-                <p className="text-3xl font-extrabold text-navy-800">{formatINR(unitPrice)}</p>
-                <p className="text-xs text-slate-500">per seat</p>
+                <p className="text-2xl font-extrabold text-navy-800">
+                  {formatFare(unitPrice, ride.payment_mode)}
+                </p>
+                <p className="text-xs text-slate-500">
+                  {ride.payment_mode === "no_payment" || Number(unitPrice) === 0
+                    ? "Free community / Seva ride"
+                    : "per seat"}
+                </p>
               </div>
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
                 <Shield className="h-4 w-4" /> OTP Verified Pickup
@@ -300,12 +306,12 @@ export function RideDetailsPage() {
                       className="input-field mt-1"
                     >
                       <option value="">
-                        Full Route ({ride.destination_name} — {formatINR(ride.price_per_seat)})
+                        Full Route ({ride.destination_name} — {formatFare(ride.price_per_seat, ride.payment_mode)})
                       </option>
                       {stops.map((stop) => (
                         <option key={stop.id} value={stop.id}>
                           {stop.location_name}{" "}
-                          {stop.price_from_origin != null ? `(${formatINR(stop.price_from_origin)})` : ""}
+                          {stop.price_from_origin != null ? `(${formatFare(stop.price_from_origin, ride.payment_mode)})` : ""}
                         </option>
                       ))}
                     </select>
@@ -344,7 +350,9 @@ export function RideDetailsPage() {
 
                 <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-semibold">
                   <span>Estimated Share</span>
-                  <span className="text-lg text-navy-800">{formatINR(unitPrice * seatsRequested)}</span>
+                  <span className="text-lg text-navy-800">
+                    {formatFare(unitPrice * seatsRequested, ride.payment_mode)}
+                  </span>
                 </div>
 
                 {user ? (

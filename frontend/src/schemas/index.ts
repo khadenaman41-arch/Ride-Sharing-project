@@ -67,25 +67,34 @@ export const rideStopSchema = z.object({
   price_from_origin: z.coerce.number().min(0).optional(),
 });
 
-export const offerRideSchema = z.object({
-  vehicle_id: z.string().uuid("Select a verified vehicle"),
-  origin_name: z.string().trim().min(2, "Origin is required"),
-  origin_lat: z.coerce.number().min(-90).max(90),
-  origin_lng: z.coerce.number().min(-180).max(180),
-  destination_name: z.string().trim().min(2, "Destination is required"),
-  destination_lat: z.coerce.number().min(-90).max(90),
-  destination_lng: z.coerce.number().min(-180).max(180),
-  pickup_location: z.string().trim().min(3, "Pickup landmark is required"),
-  departure_date: z.string().min(1, "Departure date is required"),
-  departure_time: z.string().min(1, "Departure time is required"),
-  total_seats: z.coerce.number().int().min(1).max(6),
-  price_per_seat: z.coerce.number().min(10, "Minimum ₹10 per seat").max(50000),
-  estimated_duration_mins: z.coerce.number().int().min(10).optional(),
-  luggage_policy: z.string().trim().min(2),
-  helmet_provided: z.boolean().default(false),
-  instructions: z.string().max(1000).optional(),
-  stops: z.array(rideStopSchema).default([]),
-});
+export const offerRideSchema = z
+  .object({
+    vehicle_id: z.string().uuid("Select a verified vehicle"),
+    origin_name: z.string().trim().min(2, "Origin is required"),
+    origin_lat: z.coerce.number().min(-90).max(90),
+    origin_lng: z.coerce.number().min(-180).max(180),
+    destination_name: z.string().trim().min(2, "Destination is required"),
+    destination_lat: z.coerce.number().min(-90).max(90),
+    destination_lng: z.coerce.number().min(-180).max(180),
+    pickup_location: z.string().trim().min(3, "Pickup landmark is required"),
+    departure_date: z.string().min(1, "Departure date is required"),
+    departure_time: z.string().min(1, "Departure time is required"),
+    total_seats: z.coerce.number().int().min(1).max(6),
+    payment_mode: z.enum(["expense_share", "no_payment"]).default("expense_share"),
+    price_per_seat: z.coerce.number().min(0).max(50000),
+    estimated_duration_mins: z.coerce.number().int().min(10).optional(),
+    luggage_policy: z.string().trim().min(2),
+    helmet_provided: z.boolean().default(false),
+    instructions: z.string().max(1000).optional(),
+    stops: z.array(rideStopSchema).default([]),
+  })
+  .refine(
+    (data) => data.payment_mode === "no_payment" || data.price_per_seat >= 10,
+    {
+      message: "Minimum ₹10 per seat for expense sharing (or choose No Payment mode)",
+      path: ["price_per_seat"],
+    },
+  );
 
 export const emergencyContactSchema = z.object({
   name: z.string().trim().min(2, "Name is required"),

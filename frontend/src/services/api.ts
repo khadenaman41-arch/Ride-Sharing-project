@@ -186,6 +186,7 @@ export async function publishRideWithStops(payload: {
   departure_at: string;
   total_seats: number;
   price_per_seat: number;
+  payment_mode?: "expense_share" | "no_payment";
   luggage_policy: string;
   instructions?: string;
   helmet_provided: boolean;
@@ -211,13 +212,14 @@ export async function publishRideWithStops(payload: {
     p_pickup_location: payload.pickup_location,
     p_departure_at: payload.departure_at,
     p_total_seats: payload.total_seats,
-    p_price_per_seat: payload.price_per_seat,
+    p_price_per_seat: payload.payment_mode === "no_payment" ? 0 : payload.price_per_seat,
     p_luggage_policy: payload.luggage_policy,
     p_instructions: payload.instructions ?? null,
     p_helmet_provided: payload.helmet_provided,
     p_estimated_duration_mins: payload.estimated_duration_mins ?? null,
     p_status: payload.status,
     p_stops: payload.stops,
+    p_payment_mode: payload.payment_mode ?? "expense_share",
   });
   if (error) throw error;
   return data as string;

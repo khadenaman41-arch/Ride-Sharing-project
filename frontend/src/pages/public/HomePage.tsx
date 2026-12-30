@@ -14,13 +14,13 @@ import { LocationInput } from "../../components/maps/LocationInput";
 import type { GeoLocationOption } from "../../lib/maps";
 
 const POPULAR_ROUTES = [
+  { from: "Vijay Nagar, Indore", to: "Radha Soami Satsang Ghar, Khandwa Naka, Indore", distance: "9 km", estFare: "Free / No Payment" },
+  { from: "Rajwada, Indore", to: "Radha Soami Satsang Ghar, Khandwa Naka, Indore", distance: "6 km", estFare: "Free / No Payment" },
+  { from: "Super Corridor, Indore", to: "Radha Soami Satsang Ghar, Khandwa Naka, Indore", distance: "13 km", estFare: "₹40 – ₹60" },
+  { from: "Rau / IIM Indore", to: "Radha Soami Satsang Ghar, Khandwa Naka, Indore", distance: "10 km", estFare: "Free / No Payment" },
   { from: "Vijay Nagar, Indore", to: "Super Corridor, Indore", distance: "11 km", estFare: "₹40 – ₹70" },
   { from: "Bhawarkua, Indore", to: "Vijay Nagar, Indore", distance: "8 km", estFare: "₹30 – ₹60" },
-  { from: "Palasia, Indore", to: "Rau / IIM Indore", distance: "12 km", estFare: "₹45 – ₹80" },
-  { from: "Indore Junction", to: "Pithampur", distance: "28 km", estFare: "₹70 – ₹110" },
   { from: "Indore", to: "Ujjain", distance: "55 km", estFare: "₹120 – ₹180" },
-  { from: "Indore", to: "Dewas", distance: "38 km", estFare: "₹80 – ₹140" },
-  { from: "Indore", to: "Mhow", distance: "23 km", estFare: "₹60 – ₹100" },
   { from: "Indore", to: "Bhopal", distance: "194 km", estFare: "₹350 – ₹450" },
 ];
 
@@ -141,6 +141,52 @@ export function HomePage() {
               </button>
             </div>
           </form>
+        </div>
+      </section>
+
+      {/* Prime Indore Satsang Hub Spotlight */}
+      <section className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-5 rounded-3xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-white to-amber-50 p-6 sm:flex-row sm:items-center sm:p-8">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+              Prime Indore Destination · Khandwa Naka
+            </span>
+            <h2 className="mt-2.5 text-xl font-extrabold text-navy-800 sm:text-2xl">
+              Radha Soami Satsang Ghar, Khandwa Naka, Indore
+            </h2>
+            <p className="mt-1 max-w-2xl text-sm text-slate-600">
+              Every corner of Indore (Vijay Nagar, Super Corridor, Rajwada, Rau, Annapurna, Khajrana) connected — including <strong>No Payment (Free Seva)</strong> rides.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() =>
+                navigate(
+                  `/rides?${new URLSearchParams({
+                    to: "Radha Soami Satsang Ghar, Khandwa Naka, Indore",
+                  }).toString()}`,
+                )
+              }
+              className="btn-secondary"
+            >
+              Find Rides to Satsang Ghar
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                navigate(
+                  `/rides?${new URLSearchParams({
+                    to: "Radha Soami Satsang Ghar, Khandwa Naka, Indore",
+                    maxPrice: "0",
+                  }).toString()}`,
+                )
+              }
+              className="btn-outline"
+            >
+              Free / No Payment Rides
+            </button>
+          </div>
         </div>
       </section>
 

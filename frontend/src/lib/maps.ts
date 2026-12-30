@@ -5,28 +5,40 @@ export interface GeoLocationOption {
   lng: number;
 }
 
-// Indore-first hubs & localities, followed by Indore metro & Madhya Pradesh corridors
+// Indore-first hubs & localities, with Radha Soami Satsang Ghar (Khandwa Naka) as prime hub
 export const INDIA_CITIES: GeoLocationOption[] = [
-  // Core Indore Localities & IT / Campus / Transit Hubs
-  { name: "Vijay Nagar, Indore", state: "Indore · Commercial & IT Hub", lat: 22.7533, lng: 75.8937 },
-  { name: "Bhawarkua, Indore", state: "Indore · Student & Coaching Hub", lat: 22.6926, lng: 75.8676 },
-  { name: "Super Corridor, Indore", state: "Indore · TCS / Infosys IT Park", lat: 22.7712, lng: 75.8095 },
+  // Prime Indore Destination
+  {
+    name: "Radha Soami Satsang Ghar, Khandwa Naka, Indore",
+    state: "Indore · Prime Satsang & Community Hub",
+    lat: 22.6775,
+    lng: 75.8863,
+  },
+  { name: "Khandwa Naka, Indore", state: "Indore · Khandwa Road", lat: 22.6788, lng: 75.8842 },
+
+  // Core Indore Localities Covering Every Corner (North, South, East, West, Central)
+  { name: "Vijay Nagar, Indore", state: "Indore · North-East IT & Commercial Hub", lat: 22.7533, lng: 75.8937 },
+  { name: "Bhawarkua, Indore", state: "Indore · Central-South Student Hub", lat: 22.6926, lng: 75.8676 },
+  { name: "Super Corridor, Indore", state: "Indore · North-West TCS / Infosys Park", lat: 22.7712, lng: 75.8095 },
   { name: "Palasia, Indore", state: "Indore · Central Business Area", lat: 22.7244, lng: 75.8839 },
   { name: "Rajwada, Indore", state: "Indore · Old City Center", lat: 22.7186, lng: 75.8554 },
-  { name: "Rau / IIM Indore", state: "Indore · AB Road South", lat: 22.6345, lng: 75.804 },
-  { name: "Indore Junction", state: "Indore · Railway Station", lat: 22.7177, lng: 75.8682 },
+  { name: "Rau / IIM Indore", state: "Indore · South-West AB Road", lat: 22.6345, lng: 75.804 },
+  { name: "Indore Junction", state: "Indore · Central Railway Station", lat: 22.7177, lng: 75.8682 },
   { name: "Sarwate Bus Stand, Indore", state: "Indore · Central Bus Terminal", lat: 22.7145, lng: 75.867 },
-  { name: "Indore Airport", state: "Indore · Devi Ahilya Bai Holkar", lat: 22.7218, lng: 75.8011 },
-  { name: "MR-10 / Radisson, Indore", state: "Indore · Ring Road North", lat: 22.751, lng: 75.9012 },
+  { name: "Indore Airport", state: "Indore · West (Aerodrome Road)", lat: 22.7218, lng: 75.8011 },
+  { name: "MR-10 / Radisson, Indore", state: "Indore · North Ring Road", lat: 22.751, lng: 75.9012 },
   { name: "Geeta Bhawan, Indore", state: "Indore · AB Road Central", lat: 22.7171, lng: 75.8819 },
   { name: "LIG Square, Indore", state: "Indore · AB Road", lat: 22.7351, lng: 75.8895 },
   { name: "Navlakha, Indore", state: "Indore · Nemawar Road", lat: 22.701, lng: 75.8768 },
-  { name: "Khajrana Square, Indore", state: "Indore · Ring Road East", lat: 22.7317, lng: 75.9073 },
-  { name: "Nipania / Bombay Hospital, Indore", state: "Indore · Bypass Road", lat: 22.7606, lng: 75.9061 },
+  { name: "Khajrana Square, Indore", state: "Indore · East Ring Road", lat: 22.7317, lng: 75.9073 },
+  { name: "Nipania / Bombay Hospital, Indore", state: "Indore · East Bypass", lat: 22.7606, lng: 75.9061 },
+  { name: "Bicholi Mardana, Indore", state: "Indore · South-East Bypass", lat: 22.6956, lng: 75.9154 },
   { name: "Annapurna Road, Indore", state: "Indore · West Indore", lat: 22.6948, lng: 75.839 },
   { name: "Rajendra Nagar, Indore", state: "Indore · South-West", lat: 22.6776, lng: 75.8364 },
+  { name: "Banganga / Mari Mata, Indore", state: "Indore · North-West", lat: 22.7429, lng: 75.8473 },
   { name: "Pardesipura / Patnipura, Indore", state: "Indore · North-Central", lat: 22.7422, lng: 75.8712 },
-  { name: "Tejaji Nagar, Indore", state: "Indore · Khandwa Road Bypass", lat: 22.6584, lng: 75.8898 },
+  { name: "Tejaji Nagar, Indore", state: "Indore · South Khandwa Road Bypass", lat: 22.6584, lng: 75.8898 },
+  { name: "IT Park / Bhanwarkuan Ring Road, Indore", state: "Indore · Khandwa Road", lat: 22.6852, lng: 75.8736 },
   { name: "Indore", state: "Madhya Pradesh · City Center", lat: 22.7196, lng: 75.8577 },
 
   // Indore Metropolitan & Nearby Commute Corridors
