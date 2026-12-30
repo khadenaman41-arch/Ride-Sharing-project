@@ -1,17 +1,199 @@
+import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { AlertCircle, Plus, Send, Trash2 } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeftRight,
+  Bike,
+  CalendarClock,
+  Car,
+  CheckCircle2,
+  IndianRupee,
+  Luggage,
+  MapPin,
+  Minus,
+  Plus,
+  Route,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  Users,
+} from "lucide-react";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { useToast } from "../../app/providers/ToastProvider";
 import { offerRideSchema } from "../../schemas";
 import { getMyVehicles, publishRideWithStops } from "../../services/api";
-import { LocationInput } from "../../components/maps/LocationInput";
-import { getErrorMessage } from "../../lib/utils";
+import { LocationInput, RoutePreviewCard } from "../../components/maps/LocationInput";
+import { haversineDistanceKm } from "../../lib/maps";
+import { cn, formatINR, getErrorMessage } from "../../lib/utils";
 
 type OfferRideValues = z.infer<typeof offerRideSchema>;
+
+interface IndorePreset {
+  label: string;
+  origin_name: string;
+  origin_lat: number;
+  origin_lng: number;
+  pickup_location: string;
+  destination_name: string;
+  destination_lat: number;
+  destination_lng: number;
+  duration_mins: number;
+  suggested_price: number;
+  stops: Array<{
+    location_name: string;
+    lat: number;
+    lng: number;
+    estimated_arrival_offset_mins: number;
+    price_from_origin: number;
+  }>;
+}
+
+const INDORE_PRESETS: IndorePreset[] = [
+  {
+    label: "Vijay Nagar → Super Corridor",
+    origin_name: "Vijay Nagar, Indore",
+    origin_lat: 22.7533,
+    origin_lng: 75.8937,
+    pickup_location: "C21 Mall Gate, Vijay Nagar, Indore",
+    destination_name: "Super Corridor, Indore",
+    destination_lat: 22.7712,
+    destination_lng: 75.8095,
+    duration_mins: 28,
+    suggested_price: 50,
+    stops: [
+      {
+        location_name: "MR-10 / Radisson, Indore",
+        lat: 22.751,
+        lng: 75.9012,
+        estimated_arrival_offset_mins: 8,
+        price_from_origin: 25,
+      },
+    ],
+  },
+  {
+    label: "Bhawarkua → Vijay Nagar",
+    origin_name: "Bhawarkua, Indore",
+    origin_lat: 22.6926,
+    origin_lng: 75.8676,
+    pickup_location: "Apple Hospital / Bhawarkua Square, Indore",
+    destination_name: "Vijay Nagar, Indore",
+    destination_lat: 22.7533,
+    destination_lng: 75.8937,
+    duration_mins: 25,
+    suggested_price: 60,
+    stops: [
+      {
+        location_name: "Geeta Bhawan, Indore",
+        lat: 22.7171,
+        lng: 75.8819,
+        estimated_arrival_offset_mins: 10,
+        price_from_origin: 30,
+      },
+      {
+        location_name: "Palasia, Indore",
+        lat: 22.7244,
+        lng: 75.8839,
+        estimated_arrival_offset_mins: 16,
+        price_from_origin: 45,
+      },
+    ],
+  },
+  {
+    label: "Palasia → Rau / IIM",
+    origin_name: "Palasia, Indore",
+    origin_lat: 22.7244,
+    origin_lng: 75.8839,
+    pickup_location: "56 Dukan / Palasia Square, Indore",
+    destination_name: "Rau / IIM Indore",
+    destination_lat: 22.6345,
+    destination_lng: 75.804,
+    duration_mins: 35,
+    suggested_price: 70,
+    stops: [
+      {
+        location_name: "Rajwada, Indore",
+        lat: 22.7186,
+        lng: 75.8554,
+        estimated_arrival_offset_mins: 10,
+        price_from_origin: 35,
+      },
+      {
+        location_name: "Rajendra Nagar, Indore",
+        lat: 22.6776,
+        lng: 75.8364,
+        estimated_arrival_offset_mins: 22,
+        price_from_origin: 50,
+      },
+    ],
+  },
+  {
+    label: "Indore → Pithampur",
+    origin_name: "Indore Junction",
+    origin_lat: 22.7177,
+    origin_lng: 75.8682,
+    pickup_location: "Platform 1 Exit, Indore Junction",
+    destination_name: "Pithampur",
+    destination_lat: 22.6079,
+    destination_lng: 75.6911,
+    duration_mins: 50,
+    suggested_price: 90,
+    stops: [
+      {
+        location_name: "Rau / IIM Indore",
+        lat: 22.6345,
+        lng: 75.804,
+        estimated_arrival_offset_mins: 25,
+        price_from_origin: 50,
+      },
+    ],
+  },
+  {
+    label: "Indore → Ujjain",
+    origin_name: "Indore",
+    origin_lat: 22.7196,
+    origin_lng: 75.8577,
+    pickup_location: "Aurobindo Hospital Gate, Ujjain Road, Indore",
+    destination_name: "Ujjain",
+    destination_lat: 23.1765,
+    destination_lng: 75.7885,
+    duration_mins: 75,
+    suggested_price: 140,
+    stops: [
+      {
+        location_name: "Sanwer",
+        lat: 22.9718,
+        lng: 75.8289,
+        estimated_arrival_offset_mins: 35,
+        price_from_origin: 80,
+      },
+    ],
+  },
+];
+
+const LUGGAGE_OPTIONS = [
+  "Small backpack only",
+  "Laptop backpack + 1 handbag",
+  "1 cabin bag + 1 backpack",
+  "1 medium suitcase allowed",
+];
+
+const INSTRUCTION_CHIPS = [
+  "Punctual departure",
+  "UPI / cash expense split",
+  "No smoking",
+  "Call 10 mins before pickup",
+  "AC car",
+];
+
+function getDefaultTomorrowDate(): string {
+  const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  return d.toISOString().slice(0, 10);
+}
 
 export function OfferRidePage() {
   const { user, profile } = useAuth();
@@ -26,62 +208,138 @@ export function OfferRidePage() {
 
   const verifiedVehicles = vehicles.filter((v) => v.verification_status === "verified" && v.is_active);
   const isProfileVerified = profile?.verification_status === "verified";
+  const todayStr = new Date().toISOString().slice(0, 10);
 
   const {
     register,
     control,
     watch,
     setValue,
+    replace,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<OfferRideValues>({
     resolver: zodResolver(offerRideSchema),
     defaultValues: {
+      vehicle_id: "",
       origin_name: "Vijay Nagar, Indore",
       origin_lat: 22.7533,
       origin_lng: 75.8937,
       destination_name: "Super Corridor, Indore",
       destination_lat: 22.7712,
       destination_lng: 75.8095,
+      pickup_location: "C21 Mall Gate, Vijay Nagar, Indore",
+      departure_date: getDefaultTomorrowDate(),
+      departure_time: "09:00",
+      estimated_duration_mins: 28,
       total_seats: 1,
       price_per_seat: 50,
-      luggage_policy: "Small backpack allowed",
-      helmet_provided: false,
+      luggage_policy: "Small backpack only",
+      helmet_provided: true,
+      instructions: "",
       stops: [],
     },
-  });
+  }) as ReturnType<typeof useForm<OfferRideValues>> & { replace?: never };
 
-  const { fields, append, remove } = useFieldArray({ control, name: "stops" });
-  const selectedVehicleId = watch("vehicle_id");
-  const selectedVehicle = verifiedVehicles.find((v) => v.id === selectedVehicleId);
+  const {
+    fields,
+    append,
+    remove,
+    replace: replaceStops,
+  } = useFieldArray({ control, name: "stops" });
+  void replace;
 
-  const submitRide = async (values: OfferRideValues, status: "draft" | "active") => {
+  const values = watch();
+  const selectedVehicle = verifiedVehicles.find((v) => v.id === values.vehicle_id);
+  const isBike = selectedVehicle?.vehicle_type === "bike";
+  const maxSeats = isBike ? 1 : selectedVehicle?.max_passenger_capacity ?? 6;
+
+  const distanceKm = useMemo(
+    () =>
+      haversineDistanceKm(
+        Number(values.origin_lat || 22.7533),
+        Number(values.origin_lng || 75.8937),
+        Number(values.destination_lat || 22.7712),
+        Number(values.destination_lng || 75.8095),
+      ),
+    [values.origin_lat, values.origin_lng, values.destination_lat, values.destination_lng],
+  );
+
+  const recommendedFare = useMemo(() => {
+    const ratePerKm = isBike ? 4 : 5;
+    return Math.max(30, Math.round((Math.max(4, distanceKm) * ratePerKm) / 10) * 10);
+  }, [distanceKm, isBike]);
+
+  const applyPreset = (preset: IndorePreset) => {
+    setValue("origin_name", preset.origin_name);
+    setValue("origin_lat", preset.origin_lat);
+    setValue("origin_lng", preset.origin_lng);
+    setValue("destination_name", preset.destination_name);
+    setValue("destination_lat", preset.destination_lat);
+    setValue("destination_lng", preset.destination_lng);
+    setValue("pickup_location", preset.pickup_location);
+    setValue("estimated_duration_mins", preset.duration_mins);
+    setValue("price_per_seat", preset.suggested_price);
+    replaceStops(preset.stops);
+  };
+
+  const swapLocations = () => {
+    const oName = values.origin_name;
+    const oLat = values.origin_lat;
+    const oLng = values.origin_lng;
+    setValue("origin_name", values.destination_name);
+    setValue("origin_lat", values.destination_lat);
+    setValue("origin_lng", values.destination_lng);
+    setValue("destination_name", oName);
+    setValue("destination_lat", oLat);
+    setValue("destination_lng", oLng);
+  };
+
+  const appendInstructionChip = (chip: string) => {
+    const current = (values.instructions ?? "").trim();
+    if (current.toLowerCase().includes(chip.toLowerCase())) return;
+    setValue("instructions", current ? `${current} · ${chip}` : chip);
+  };
+
+  const submitRide = async (formVals: OfferRideValues, status: "draft" | "active") => {
     try {
-      const departureIso = new Date(`${values.departure_date}T${values.departure_time}:00`).toISOString();
+      const departureDate = new Date(`${formVals.departure_date}T${formVals.departure_time}:00`);
+      if (status === "active" && departureDate.getTime() <= Date.now()) {
+        toast({
+          variant: "error",
+          title: "Invalid departure time",
+          description: "Please choose a future date and time to publish an active ride.",
+        });
+        return;
+      }
+
       await publishRideWithStops({
-        vehicle_id: values.vehicle_id,
-        origin_name: values.origin_name,
-        origin_lat: values.origin_lat,
-        origin_lng: values.origin_lng,
-        destination_name: values.destination_name,
-        destination_lat: values.destination_lat,
-        destination_lng: values.destination_lng,
-        pickup_location: values.pickup_location,
-        departure_at: departureIso,
-        total_seats: selectedVehicle?.vehicle_type === "bike" ? 1 : values.total_seats,
-        price_per_seat: values.price_per_seat,
-        luggage_policy: values.luggage_policy,
-        instructions: values.instructions,
-        helmet_provided: values.helmet_provided,
-        estimated_duration_mins: values.estimated_duration_mins,
+        vehicle_id: formVals.vehicle_id,
+        origin_name: formVals.origin_name,
+        origin_lat: formVals.origin_lat,
+        origin_lng: formVals.origin_lng,
+        destination_name: formVals.destination_name,
+        destination_lat: formVals.destination_lat,
+        destination_lng: formVals.destination_lng,
+        pickup_location: formVals.pickup_location,
+        departure_at: departureDate.toISOString(),
+        total_seats: selectedVehicle?.vehicle_type === "bike" ? 1 : formVals.total_seats,
+        price_per_seat: formVals.price_per_seat,
+        luggage_policy: formVals.luggage_policy,
+        instructions: formVals.instructions,
+        helmet_provided: formVals.helmet_provided,
+        estimated_duration_mins: formVals.estimated_duration_mins,
         status,
-        stops: values.stops.map((s, idx) => ({ ...s, stop_order: idx + 1 })),
+        stops: formVals.stops.map((s, idx) => ({ ...s, stop_order: idx + 1 })),
       });
 
       toast({
         variant: "success",
         title: status === "active" ? "Ride Published!" : "Draft Saved",
-        description: "Passengers can now discover your journey in Find Ride.",
+        description:
+          status === "active"
+            ? "Passengers in Indore can now discover and request your ride."
+            : "Your draft is saved in My Published Rides.",
       });
       navigate("/dashboard/my-rides");
     } catch (err) {
@@ -95,9 +353,30 @@ export function OfferRidePage() {
         <AlertCircle className="mx-auto h-10 w-10 text-amber-500" />
         <h1 className="mt-3 text-xl font-bold text-navy-800">Verification Required to Publish Rides</h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
-          Only verified users with an admin-verified bike or car can publish journeys on SafarSaathi.
+          For rider safety, only verified members with an admin-verified bike or car can publish journeys on SafarSaathi.
         </p>
-        <div className="mt-6 flex justify-center gap-3">
+
+        <div className="mx-auto mt-5 max-w-md space-y-2 text-left text-sm">
+          <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5">
+            <span>1. Profile Verification</span>
+            <span className={cn("font-semibold", isProfileVerified ? "text-emerald-700" : "text-amber-600")}>
+              {isProfileVerified ? "Verified" : profile?.verification_status ?? "Pending"}
+            </span>
+          </div>
+          <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5">
+            <span>2. Verified Bike or Car</span>
+            <span
+              className={cn(
+                "font-semibold",
+                verifiedVehicles.length > 0 ? "text-emerald-700" : "text-amber-600",
+              )}
+            >
+              {verifiedVehicles.length > 0 ? `${verifiedVehicles.length} Ready` : "Upload RC & Insurance"}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           {!isProfileVerified && (
             <Link to="/dashboard/profile" className="btn-outline">
               Complete Profile
@@ -112,215 +391,532 @@ export function OfferRidePage() {
   }
 
   return (
-    <div className="card p-6 sm:p-8">
-      <h1 className="text-2xl font-bold text-navy-800">Offer a Ride</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Publish your upcoming intercity trip and share travel expenses fairly.
-      </p>
-
-      <form
-        onSubmit={handleSubmit((vals) => submitRide(vals, "active"))}
-        className="mt-6 space-y-6"
-      >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <LocationInput
-            label="Starting City / Origin"
-            value={watch("origin_name")}
-            placeholder="Indore"
-            onTextChange={(t) => setValue("origin_name", t)}
-            onSelect={(loc) => {
-              setValue("origin_name", loc.name);
-              setValue("origin_lat", loc.lat);
-              setValue("origin_lng", loc.lng);
-            }}
-          />
-          <LocationInput
-            label="Destination City"
-            value={watch("destination_name")}
-            placeholder="Bhopal"
-            onTextChange={(t) => setValue("destination_name", t)}
-            onSelect={(loc) => {
-              setValue("destination_name", loc.name);
-              setValue("destination_lat", loc.lat);
-              setValue("destination_lng", loc.lng);
-            }}
-          />
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="sm:col-span-1">
-            <label className="block text-sm font-medium text-slate-700">Exact Pickup Landmark</label>
-            <input {...register("pickup_location")} className="input-field mt-1" placeholder="Vijay Nagar Square" />
-            {errors.pickup_location && (
-              <p className="mt-1 text-xs text-red-600">{errors.pickup_location.message}</p>
-            )}
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Departure Date</label>
-            <input type="date" {...register("departure_date")} className="input-field mt-1" />
-            {errors.departure_date && (
-              <p className="mt-1 text-xs text-red-600">{errors.departure_date.message}</p>
-            )}
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Departure Time</label>
-            <input type="time" {...register("departure_time")} className="input-field mt-1" />
-            {errors.departure_time && (
-              <p className="mt-1 text-xs text-red-600">{errors.departure_time.message}</p>
-            )}
-          </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Verified Vehicle</label>
-            <select
-              {...register("vehicle_id")}
-              onChange={(e) => {
-                setValue("vehicle_id", e.target.value);
-                const v = verifiedVehicles.find((item) => item.id === e.target.value);
-                if (v) {
-                  setValue("total_seats", v.vehicle_type === "bike" ? 1 : Math.min(3, v.max_passenger_capacity));
-                }
-              }}
-              className="input-field mt-1"
-            >
-              <option value="">Select vehicle</option>
-              {verifiedVehicles.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.vehicle_type.toUpperCase()} · {v.manufacturer} {v.model} ({v.registration_number})
-                </option>
-              ))}
-            </select>
-            {errors.vehicle_id && <p className="mt-1 text-xs text-red-600">{errors.vehicle_id.message}</p>}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Available Seats</label>
-            <input
-              type="number"
-              min={1}
-              max={selectedVehicle?.max_passenger_capacity ?? 6}
-              disabled={selectedVehicle?.vehicle_type === "bike"}
-              {...register("total_seats")}
-              className="input-field mt-1"
-            />
-            {selectedVehicle?.vehicle_type === "bike" && (
-              <p className="mt-1 text-xs text-emerald-700">Bike rides allow 1 pillion passenger.</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Price Per Passenger (₹)</label>
-            <input type="number" min={10} {...register("price_per_seat")} className="input-field mt-1" />
-            {errors.price_per_seat && (
-              <p className="mt-1 text-xs text-red-600">{errors.price_per_seat.message}</p>
-            )}
-          </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Luggage Restrictions</label>
-            <input {...register("luggage_policy")} className="input-field mt-1" />
-          </div>
-          <div className="flex items-end pb-2">
-            <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
-              <input type="checkbox" {...register("helmet_provided")} className="h-4 w-4 rounded border-slate-300" />
-              Extra ISI helmet provided (for bike rides)
-            </label>
-          </div>
-        </div>
-
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <label className="block text-sm font-medium text-slate-700">Additional Travel Instructions</label>
-          <textarea
-            rows={2}
-            {...register("instructions")}
-            className="input-field mt-1"
-            placeholder="No smoking, punctual departure, preferred UPI/cash split..."
-          />
+          <h1 className="text-2xl font-extrabold text-navy-800">Offer a Ride</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Publish your Indore city commute or nearby corridor ride and split travel costs fairly.
+          </p>
         </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+          <ShieldCheck className="h-4 w-4" /> Verified Provider Mode
+        </span>
+      </div>
 
-        {/* Intermediate Stops */}
-        <div className="rounded-2xl border border-slate-200 p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-navy-800">Intermediate Stops in Indore / Route (Optional)</h3>
-              <p className="text-xs text-slate-500">Helps passengers along your Indore or highway route match with your ride.</p>
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Main Form Column */}
+        <form
+          onSubmit={handleSubmit((vals) => submitRide(vals, "active"))}
+          className="space-y-6 lg:col-span-2"
+        >
+          {/* 1. Route & Indore Presets */}
+          <section className="card p-6">
+            <div className="flex items-center gap-2 text-base font-bold text-navy-800">
+              <Route className="h-5 w-5 text-emerald-600" />
+              1. Route &amp; Pickup Details
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                append({ location_name: "MR-10 / Radisson, Indore", lat: 22.751, lng: 75.9012, price_from_origin: 30 })
-              }
-              className="btn-outline py-1.5 text-xs"
-            >
-              <Plus className="h-3.5 w-3.5" /> Add Stop
-            </button>
-          </div>
 
-          {fields.length > 0 && (
-            <div className="mt-4 space-y-3">
-              {fields.map((field, index) => (
-                <div key={field.id} className="grid items-end gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-4">
-                  <LocationInput
-                    label={`Stop ${index + 1}`}
-                    value={watch(`stops.${index}.location_name`)}
-                    placeholder="Palasia, Indore"
-                    onTextChange={(t) => setValue(`stops.${index}.location_name`, t)}
-                    onSelect={(loc) => {
-                      setValue(`stops.${index}.location_name`, loc.name);
-                      setValue(`stops.${index}.lat`, loc.lat);
-                      setValue(`stops.${index}.lng`, loc.lng);
-                    }}
-                  />
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600">Offset (mins)</label>
-                    <input
-                      type="number"
-                      {...register(`stops.${index}.estimated_arrival_offset_mins`)}
-                      className="input-field mt-1"
-                      placeholder="45"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600">Fare from Origin (₹)</label>
-                    <input
-                      type="number"
-                      {...register(`stops.${index}.price_from_origin`)}
-                      className="input-field mt-1"
-                      placeholder="120"
-                    />
+            <div className="mt-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Quick Indore Route Templates
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {INDORE_PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => applyPreset(preset)}
+                    className="inline-flex items-center gap-1 rounded-full bg-navy-50 px-3 py-1 text-xs font-semibold text-navy-700 transition hover:bg-navy-100"
+                  >
+                    <Sparkles className="h-3 w-3 text-accent-500" />
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-5 grid items-end gap-3 sm:grid-cols-[1fr_auto_1fr]">
+              <LocationInput
+                label="Starting Point"
+                value={values.origin_name}
+                placeholder="Vijay Nagar, Indore"
+                onTextChange={(t) => setValue("origin_name", t)}
+                onSelect={(loc) => {
+                  setValue("origin_name", loc.name);
+                  setValue("origin_lat", loc.lat);
+                  setValue("origin_lng", loc.lng);
+                }}
+              />
+              <button
+                type="button"
+                onClick={swapLocations}
+                className="btn-outline h-10 w-10 p-0 self-end"
+                title="Swap starting point and destination"
+                aria-label="Swap starting point and destination"
+              >
+                <ArrowLeftRight className="h-4 w-4" />
+              </button>
+              <LocationInput
+                label="Destination"
+                value={values.destination_name}
+                placeholder="Super Corridor, Indore"
+                onTextChange={(t) => setValue("destination_name", t)}
+                onSelect={(loc) => {
+                  setValue("destination_name", loc.name);
+                  setValue("destination_lat", loc.lat);
+                  setValue("destination_lng", loc.lng);
+                }}
+              />
+            </div>
+
+            <div className="mt-4">
+              <label className="block text-sm font-medium text-slate-700">
+                Exact Pickup Landmark
+              </label>
+              <div className="relative mt-1">
+                <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-600" />
+                <input
+                  {...register("pickup_location")}
+                  className="input-field pl-9"
+                  placeholder="e.g., C21 Mall Main Gate, Vijay Nagar, Indore"
+                />
+              </div>
+              {errors.pickup_location && (
+                <p className="mt-1 text-xs text-red-600">{errors.pickup_location.message}</p>
+              )}
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {[
+                  "C21 Mall Gate, Vijay Nagar",
+                  "Bhawarkua Square",
+                  "56 Dukan, Palasia",
+                  "Radisson Square MR-10",
+                  "Indore Junction Platform 1",
+                ].map((lm) => (
+                  <button
+                    key={lm}
+                    type="button"
+                    onClick={() => setValue("pickup_location", lm)}
+                    className="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200"
+                  >
+                    + {lm}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 2. Date & Time */}
+          <section className="card p-6">
+            <div className="flex items-center gap-2 text-base font-bold text-navy-800">
+              <CalendarClock className="h-5 w-5 text-emerald-600" />
+              2. Schedule
+            </div>
+
+            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+              <div>
+                <label className="block text-sm font-medium text-slate-700">Departure Date</label>
+                <input
+                  type="date"
+                  min={todayStr}
+                  {...register("departure_date")}
+                  className="input-field mt-1"
+                />
+                {errors.departure_date && (
+                  <p className="mt-1 text-xs text-red-600">{errors.departure_date.message}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700">Departure Time</label>
+                <input
+                  type="time"
+                  {...register("departure_time")}
+                  className="input-field mt-1"
+                />
+                {errors.departure_time && (
+                  <p className="mt-1 text-xs text-red-600">{errors.departure_time.message}</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700">
+                  Est. Duration (mins)
+                </label>
+                <input
+                  type="number"
+                  min={10}
+                  max={1440}
+                  {...register("estimated_duration_mins")}
+                  className="input-field mt-1"
+                  placeholder="30"
+                />
+              </div>
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              {[
+                { label: "Morning (09:00 AM)", date: getDefaultTomorrowDate(), time: "09:00" },
+                { label: "Afternoon (02:00 PM)", date: getDefaultTomorrowDate(), time: "14:00" },
+                { label: "Evening (06:30 PM)", date: getDefaultTomorrowDate(), time: "18:30" },
+              ].map((slot) => (
+                <button
+                  key={slot.label}
+                  type="button"
+                  onClick={() => {
+                    setValue("departure_date", slot.date);
+                    setValue("departure_time", slot.time);
+                  }}
+                  className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  Tomorrow · {slot.label}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* 3. Vehicle, Seats & Cost Sharing */}
+          <section className="card p-6">
+            <div className="flex items-center gap-2 text-base font-bold text-navy-800">
+              <Car className="h-5 w-5 text-emerald-600" />
+              3. Vehicle, Seats &amp; Cost Share
+            </div>
+
+            <div className="mt-4">
+              <label className="block text-sm font-medium text-slate-700">
+                Select Your Verified Vehicle
+              </label>
+              <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                {verifiedVehicles.map((v) => {
+                  const selected = values.vehicle_id === v.id;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => {
+                        setValue("vehicle_id", v.id);
+                        setValue(
+                          "total_seats",
+                          v.vehicle_type === "bike" ? 1 : Math.min(3, v.max_passenger_capacity),
+                        );
+                        setValue("helmet_provided", v.vehicle_type === "bike");
+                      }}
+                      className={cn(
+                        "flex items-center gap-3 rounded-2xl border p-3.5 text-left transition",
+                        selected
+                          ? "border-navy-700 bg-navy-50/70 ring-2 ring-navy-700/20"
+                          : "border-slate-200 hover:border-slate-300",
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "rounded-xl p-2.5",
+                          selected ? "bg-navy-700 text-white" : "bg-slate-100 text-slate-600",
+                        )}
+                      >
+                        {v.vehicle_type === "bike" ? (
+                          <Bike className="h-5 w-5" />
+                        ) : (
+                          <Car className="h-5 w-5" />
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-bold text-slate-900">
+                          {v.manufacturer} {v.model}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {v.registration_number} · Max {v.max_passenger_capacity} seat
+                          {v.max_passenger_capacity > 1 ? "s" : ""}
+                        </p>
+                      </div>
+                      {selected && <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />}
+                    </button>
+                  );
+                })}
+              </div>
+              {errors.vehicle_id && (
+                <p className="mt-1.5 text-xs text-red-600">{errors.vehicle_id.message}</p>
+              )}
+            </div>
+
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              <div>
+                <label className="block text-sm font-medium text-slate-700">
+                  Available Passenger Seats
+                </label>
+                <div className="mt-1.5 flex items-center gap-3">
+                  <button
+                    type="button"
+                    disabled={isBike || values.total_seats <= 1}
+                    onClick={() => setValue("total_seats", Math.max(1, Number(values.total_seats) - 1))}
+                    className="btn-outline h-10 w-10 p-0"
+                    aria-label="Decrease seats"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <div className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 py-2 font-bold text-navy-800">
+                    <Users className="h-4 w-4 text-emerald-600" />
+                    <span>{isBike ? 1 : values.total_seats} seat(s)</span>
                   </div>
                   <button
                     type="button"
-                    onClick={() => remove(index)}
-                    className="btn-outline text-red-600"
+                    disabled={isBike || values.total_seats >= maxSeats}
+                    onClick={() =>
+                      setValue("total_seats", Math.min(maxSeats, Number(values.total_seats) + 1))
+                    }
+                    className="btn-outline h-10 w-10 p-0"
+                    aria-label="Increase seats"
                   >
-                    <Trash2 className="h-4 w-4" /> Remove
+                    <Plus className="h-4 w-4" />
                   </button>
                 </div>
+                {isBike && (
+                  <p className="mt-1 text-xs text-emerald-700">
+                    Safety rule: Bike rides carry 1 pillion rider.
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between">
+                  <label className="block text-sm font-medium text-slate-700">
+                    Price Per Passenger (₹)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setValue("price_per_seat", recommendedFare)}
+                    className="text-xs font-semibold text-emerald-700 hover:underline"
+                  >
+                    Suggested: ₹{recommendedFare}
+                  </button>
+                </div>
+                <div className="relative mt-1.5">
+                  <IndianRupee className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="number"
+                    min={10}
+                    max={50000}
+                    {...register("price_per_seat")}
+                    className="input-field pl-9 font-bold"
+                  />
+                </div>
+                {errors.price_per_seat && (
+                  <p className="mt-1 text-xs text-red-600">{errors.price_per_seat.message}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-sm font-medium text-slate-700">
+                  Luggage Policy
+                </label>
+                <div className="relative mt-1">
+                  <Luggage className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <select {...register("luggage_policy")} className="input-field pl-9">
+                    {LUGGAGE_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex items-end pb-1">
+                <label className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-700">
+                  <input
+                    type="checkbox"
+                    {...register("helmet_provided")}
+                    className="h-4 w-4 rounded border-slate-300 text-emerald-600"
+                  />
+                  Extra ISI helmet provided (for bike rides)
+                </label>
+              </div>
+            </div>
+          </section>
+
+          {/* 4. Intermediate Stops */}
+          <section className="card p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-navy-800">
+                  4. Intermediate Indore / Highway Stops (Optional)
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Passengers searching for stops along your path will automatically match with your ride.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  append({
+                    location_name: "Palasia, Indore",
+                    lat: 22.7244,
+                    lng: 75.8839,
+                    estimated_arrival_offset_mins: 15,
+                    price_from_origin: Math.max(20, Math.round(Number(values.price_per_seat || 50) * 0.6)),
+                  })
+                }
+                className="btn-outline py-1.5 text-xs"
+              >
+                <Plus className="h-3.5 w-3.5" /> Add Stop
+              </button>
+            </div>
+
+            {fields.length > 0 && (
+              <div className="mt-4 space-y-3">
+                {fields.map((field, index) => (
+                  <div
+                    key={field.id}
+                    className="grid items-end gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 sm:grid-cols-[1.5fr_0.8fr_0.8fr_auto]"
+                  >
+                    <LocationInput
+                      label={`Stop ${index + 1}`}
+                      value={watch(`stops.${index}.location_name`)}
+                      placeholder="Palasia, Indore"
+                      onTextChange={(t) => setValue(`stops.${index}.location_name`, t)}
+                      onSelect={(loc) => {
+                        setValue(`stops.${index}.location_name`, loc.name);
+                        setValue(`stops.${index}.lat`, loc.lat);
+                        setValue(`stops.${index}.lng`, loc.lng);
+                      }}
+                    />
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+                        +Mins
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        {...register(`stops.${index}.estimated_arrival_offset_mins`)}
+                        className="input-field mt-1"
+                        placeholder="15"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+                        Fare (₹)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        {...register(`stops.${index}.price_from_origin`)}
+                        className="input-field mt-1"
+                        placeholder="35"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => remove(index)}
+                      className="btn-outline h-10 px-3 text-red-600"
+                      aria-label={`Remove stop ${index + 1}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* 5. Travel Instructions & Actions */}
+          <section className="card p-6">
+            <h2 className="text-base font-bold text-navy-800">5. Travel Instructions</h2>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {INSTRUCTION_CHIPS.map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => appendInstructionChip(chip)}
+                  className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200"
+                >
+                  + {chip}
+                </button>
               ))}
             </div>
-          )}
-        </div>
+            <textarea
+              rows={3}
+              {...register("instructions")}
+              className="input-field mt-3"
+              placeholder="Share pickup notes, luggage rules, or UPI preference..."
+            />
 
-        <div className="flex flex-wrap gap-3">
-          <button type="submit" disabled={isSubmitting} className="btn-secondary px-6">
-            <Send className="h-4 w-4" />
-            {isSubmitting ? "Publishing..." : "Publish Ride"}
-          </button>
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={handleSubmit((vals) => submitRide(vals, "draft"))}
-            className="btn-outline"
-          >
-            Save as Draft
-          </button>
-        </div>
-      </form>
+            <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-5">
+              <button type="submit" disabled={isSubmitting} className="btn-secondary px-6 py-3">
+                <Send className="h-4 w-4" />
+                {isSubmitting ? "Publishing Ride..." : "Publish Ride Now"}
+              </button>
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={handleSubmit((vals) => submitRide(vals, "draft"))}
+                className="btn-outline px-5 py-3"
+              >
+                Save as Draft
+              </button>
+            </div>
+          </section>
+        </form>
+
+        {/* Live Preview Sidebar */}
+        <aside className="space-y-4 lg:col-span-1">
+          <div className="sticky top-24 space-y-4">
+            <div className="card p-5">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                Live Passenger Card Preview
+              </span>
+              <h3 className="mt-2 text-lg font-extrabold text-navy-800">
+                {values.origin_name || "Origin"} → {values.destination_name || "Destination"}
+              </h3>
+              <p className="mt-1 text-xs text-slate-500">
+                {values.departure_date || "Date"} at {values.departure_time || "Time"} · ~{distanceKm} km
+              </p>
+
+              <div className="mt-4 flex items-center justify-between rounded-xl bg-slate-50 p-3.5">
+                <div>
+                  <p className="text-xs text-slate-500">Per passenger</p>
+                  <p className="text-2xl font-extrabold text-navy-800">
+                    {formatINR(Number(values.price_per_seat || 0))}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-slate-500">Total share potential</p>
+                  <p className="text-base font-bold text-emerald-700">
+                    {formatINR(
+                      Number(values.price_per_seat || 0) *
+                        (isBike ? 1 : Number(values.total_seats || 1)),
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 space-y-1.5 text-xs text-slate-600">
+                <p>
+                  <strong>Pickup:</strong> {values.pickup_location || "Enter pickup landmark"}
+                </p>
+                <p>
+                  <strong>Vehicle:</strong>{" "}
+                  {selectedVehicle
+                    ? `${selectedVehicle.manufacturer} ${selectedVehicle.model} (${selectedVehicle.vehicle_type.toUpperCase()})`
+                    : "Select a vehicle"}
+                </p>
+                <p>
+                  <strong>Luggage:</strong> {values.luggage_policy}
+                </p>
+              </div>
+            </div>
+
+            <RoutePreviewCard
+              originName={values.origin_name || "Origin"}
+              originLat={Number(values.origin_lat || 22.7533)}
+              originLng={Number(values.origin_lng || 75.8937)}
+              destName={values.destination_name || "Destination"}
+              destLat={Number(values.destination_lat || 22.7712)}
+              destLng={Number(values.destination_lng || 75.8095)}
+              stops={values.stops}
+            />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
