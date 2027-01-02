@@ -1,18 +1,24 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { CheckCircle2, UserPlus } from "lucide-react";
+import { CheckCircle2, Eye, EyeOff, UserPlus } from "lucide-react";
 import { signupSchema } from "../../schemas";
-import { supabase } from "../../lib/supabase";
+import { supabase, VISITED_KEY } from "../../lib/supabase";
 import { useToast } from "../../app/providers/ToastProvider";
 
 type SignupValues = z.infer<typeof signupSchema>;
 
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+
 export function SignupPage() {
+  const navigate = useNavigate();
   const { toast } = useToast();
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const {
     register,
@@ -23,31 +29,59 @@ export function SignupPage() {
   });
 
   const onSubmit = async (values: SignupValues) => {
-    const { data, error } = await supabase.auth.signUp({
-      email: values.email,
-      password: values.password,
-      options: {
-        emailRedirectTo: `${window.location.origin}/dashboard`,
-        data: {
+    try {
+      const res = await fetch(`${supabaseUrl}/functions/v1/register-user`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: supabaseAnonKey ?? "",
+        },
+        body: JSON.stringify({
           full_name: values.full_name,
+          username: values.username.toLowerCase(),
+          email: values.email,
           city: values.city,
           phone: values.phone,
-        },
-      },
-    });
+          password: values.password,
+        }),
+      });
 
-    if (error) {
-      toast({ variant: "error", title: "Signup failed", description: error.message });
-      return;
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast({
+          variant: "error",
+          title: "Signup failed",
+          description: payload?.error || "Could not create account. Please try again.",
+        });
+        return;
+      }
+
+      if (payload?.session?.access_token && payload?.session?.refresh_token) {
+        const { error: sessionErr } = await supabase.auth.setSession({
+          access_token: payload.session.access_token,
+          refresh_token: payload.session.refresh_token,
+        });
+        if (!sessionErr) {
+          try {
+            window.localStorage.setItem(VISITED_KEY, "1");
+          } catch {
+            // ignore
+          }
+          toast({ variant: "success", title: "Account created & signed in!" });
+          navigate("/", { replace: true });
+          return;
+        }
+      }
+
+      toast({ variant: "success", title: "Account created!", description: "You can now log in." });
+      setRegisteredEmail(values.email);
+    } catch (err) {
+      toast({
+        variant: "error",
+        title: "Signup failed",
+        description: err instanceof Error ? err.message : "Network error. Please try again.",
+      });
     }
-
-    if (data.session) {
-      toast({ variant: "success", title: "Account created" });
-      window.location.href = "/dashboard";
-      return;
-    }
-
-    setRegisteredEmail(values.email);
   };
 
   if (registeredEmail) {
@@ -77,10 +111,28 @@ export function SignupPage() {
         </p>
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Full name</label>
-            <input {...register("full_name")} className="input-field mt-1" placeholder="Aarav Sharma" />
-            {errors.full_name && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.full_name.message}</p>}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Full name</label>
+              <input {...register("full_name")} className="input-field mt-1" placeholder="Aarav Sharma" />
+              {errors.full_name && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.full_name.message}</p>}
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">User ID (Username)</label>
+              <input
+                {...register("username")}
+                className="input-field mt-1"
+                placeholder="aarav.sharma"
+                autoCapitalize="none"
+              />
+              {errors.username ? (
+                <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.username.message}</p>
+              ) : (
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  Use this ID, email, or mobile number to log in.
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -105,12 +157,50 @@ export function SignupPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Password</label>
-              <input type="password" {...register("password")} className="input-field mt-1" placeholder="Min 8 characters" />
+              <div className="relative mt-1">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  {...register("password")}
+                  className="input-field pr-10"
+                  placeholder="Min 8 characters"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4 stroke-[1.5]" />
+                  ) : (
+                    <Eye className="h-4 w-4 stroke-[1.5]" />
+                  )}
+                </button>
+              </div>
               {errors.password && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.password.message}</p>}
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Confirm password</label>
-              <input type="password" {...register("confirmPassword")} className="input-field mt-1" placeholder="Re-enter password" />
+              <div className="relative mt-1">
+                <input
+                  type={showConfirmPassword ? "text" : "password"}
+                  {...register("confirmPassword")}
+                  className="input-field pr-10"
+                  placeholder="Re-enter password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff className="h-4 w-4 stroke-[1.5]" />
+                  ) : (
+                    <Eye className="h-4 w-4 stroke-[1.5]" />
+                  )}
+                </button>
+              </div>
               {errors.confirmPassword && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.confirmPassword.message}</p>}
             </div>
           </div>

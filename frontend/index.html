@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>SafarSaathi — Shared Bike & Car Rides in Indore</title>
+    <title>SafarSaathi — Your Journey. Shared.</title>
     <meta
       name="description"
-      content="Peer-to-peer bike and car ride sharing across Indore and nearby Madhya Pradesh corridors."
+      content="SafarSaathi — Your Journey. Shared. Peer-to-peer bike and car ride sharing across Indore and Madhya Pradesh."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,9 +18,8 @@
     <script>
       (function () {
         try {
-          var stored = localStorage.getItem("safarsaathi-theme");
-          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-          var isDark = stored === "dark" || (!stored && prefersDark) || (stored === "system" && prefersDark);
+          var stored = localStorage.getItem("routelink-theme");
+          var isDark = stored === "dark";
           document.documentElement.classList.toggle("dark", isDark);
           document.documentElement.style.colorScheme = isDark ? "dark" : "light";
         } catch (e) {}

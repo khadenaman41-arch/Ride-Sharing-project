@@ -13,6 +13,7 @@ import type {
   Review,
   Ride,
   RideStop,
+  RideType,
   SosAlert,
   Vehicle,
   VehicleDocType,
@@ -34,6 +35,7 @@ export interface RideSearchParams {
   travelDate?: string;
   seatsNeeded?: number;
   vehicleType?: VehicleType | "";
+  rideType?: RideType | "";
   maxPrice?: number | null;
   maxDetourKm?: number;
   limit?: number;
@@ -51,6 +53,7 @@ export async function searchMatchingRides(params: RideSearchParams): Promise<Mat
     p_travel_date: params.travelDate || null,
     p_seats_needed: params.seatsNeeded ?? 1,
     p_vehicle_type: params.vehicleType || null,
+    p_ride_type: params.rideType || null,
     p_max_price: params.maxPrice ?? null,
     p_max_detour_km: params.maxDetourKm ?? 30,
     p_limit: params.limit ?? 12,
@@ -187,6 +190,7 @@ export async function publishRideWithStops(payload: {
   total_seats: number;
   price_per_seat: number;
   payment_mode?: "expense_share" | "no_payment";
+  ride_type?: RideType;
   luggage_policy: string;
   instructions?: string;
   helmet_provided: boolean;
@@ -220,6 +224,7 @@ export async function publishRideWithStops(payload: {
     p_status: payload.status,
     p_stops: payload.stops,
     p_payment_mode: payload.payment_mode ?? "expense_share",
+    p_ride_type: payload.ride_type ?? "regular",
   });
   if (error) throw error;
   return data as string;
@@ -509,19 +514,60 @@ export async function getAdminUsers(): Promise<Profile[]> {
 export async function getAdminRides() {
   const { data, error } = await supabase
     .from("rides")
-    .select("*, profiles!rides_provider_id_fkey(full_name, email)")
+    .select(
+      "*, profiles!rides_provider_id_fkey(id, full_name, username, email, phone), vehicles(vehicle_type, registration_number, manufacturer, model), bookings(id, seats_requested, total_amount, status, accepted_at, completed_at, cancelled_at, cancellation_reason, created_at, passenger:profiles!bookings_passenger_id_fkey(id, full_name, username, email, phone, verification_status))",
+    )
     .order("created_at", { ascending: false })
     .limit(200);
   if (error) throw error;
   return data ?? [];
 }
 
+export async function getAdminMemberDetails(userId: string) {
+  const [{ data: profile, error: profErr }, { data: vehicles }, { data: offeredRides }, { data: bookings }] =
+    await Promise.all([
+      supabase.from("profiles").select("*").eq("id", userId).single(),
+      supabase
+        .from("vehicles")
+        .select("id, vehicle_type, registration_number, manufacturer, model, color, verification_status")
+        .eq("owner_id", userId)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("rides")
+        .select(
+          "id, origin_name, destination_name, departure_at, total_seats, available_seats, price_per_seat, payment_mode, status, completed_at, cancelled_at",
+        )
+        .eq("provider_id", userId)
+        .order("departure_at", { ascending: false })
+        .limit(10),
+      supabase
+        .from("bookings")
+        .select(
+          "id, seats_requested, total_amount, status, accepted_at, completed_at, cancelled_at, cancellation_reason, created_at, rides(id, origin_name, destination_name, departure_at, payment_mode, status, provider:profiles!rides_provider_id_fkey(id, full_name, phone))",
+        )
+        .eq("passenger_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(10),
+    ]);
+
+  if (profErr) throw profErr;
+
+  return {
+    profile: profile as Profile,
+    vehicles: vehicles ?? [],
+    offeredRides: offeredRides ?? [],
+    bookings: bookings ?? [],
+  };
+}
+
 export async function getAdminBookings() {
   const { data, error } = await supabase
     .from("bookings")
-    .select("*, rides(origin_name, destination_name, departure_at)")
+    .select(
+      "*, passenger:profiles!bookings_passenger_id_fkey(id, full_name, username, email, phone), rides(id, origin_name, destination_name, departure_at, price_per_seat, payment_mode, ride_type, status, provider:profiles!rides_provider_id_fkey(id, full_name, username, email, phone), vehicles(vehicle_type, registration_number, manufacturer, model))",
+    )
     .order("created_at", { ascending: false })
-    .limit(200);
+    .limit(500);
   if (error) throw error;
   return data ?? [];
 }
@@ -535,12 +581,12 @@ export async function getPendingVerifications() {
       .order("created_at", { ascending: false }),
     supabase
       .from("vehicles")
-      .select("*, profiles!vehicles_owner_id_fkey(full_name, email, phone)")
+      .select("*, profiles!vehicles_owner_id_fkey(id, full_name, email, phone)")
       .eq("verification_status", "pending")
       .order("created_at", { ascending: false }),
     supabase
       .from("vehicle_documents")
-      .select("*")
+      .select("*, vehicles(registration_number, vehicle_type, profiles!vehicles_owner_id_fkey(id, full_name))")
       .eq("verification_status", "pending")
       .order("created_at", { ascending: false }),
   ]);
@@ -560,5 +606,61 @@ export async function getAdminReportsAndSos() {
   return {
     reports: (reports ?? []) as Report[],
     sosAlerts: (sos ?? []) as SosAlert[],
+  };
+}
+
+export async function getAdminDashboardInsights() {
+  const [
+    { data: stats, error: statsErr },
+    { data: profiles },
+    { data: vehicles },
+    { data: rides },
+    { data: bookings },
+    { data: documents },
+    { data: reports },
+    { data: sosAlerts },
+  ] = await Promise.all([
+    supabase.rpc("get_admin_dashboard_stats"),
+    supabase
+      .from("profiles")
+      .select(
+        "id, full_name, username, email, phone, city, verification_status, is_suspended, completed_rides_count, cancellation_count, average_rating, total_reviews, created_at",
+      )
+      .order("created_at", { ascending: false })
+      .limit(500),
+    supabase
+      .from("vehicles")
+      .select("id, owner_id, vehicle_type, registration_number, verification_status, created_at")
+      .limit(500),
+    supabase
+      .from("rides")
+      .select(
+        "id, provider_id, vehicle_id, origin_name, destination_name, departure_at, total_seats, available_seats, price_per_seat, payment_mode, ride_type, status, completed_at, cancelled_at, created_at, provider:profiles!rides_provider_id_fkey(id, full_name, username, phone), vehicles(vehicle_type, registration_number)",
+      )
+      .order("created_at", { ascending: false })
+      .limit(500),
+    supabase
+      .from("bookings")
+      .select(
+        "id, ride_id, passenger_id, seats_requested, total_amount, status, accepted_at, completed_at, cancelled_at, created_at, passenger:profiles!bookings_passenger_id_fkey(id, full_name, username, phone), rides(origin_name, destination_name, payment_mode, provider:profiles!rides_provider_id_fkey(id, full_name))",
+      )
+      .order("created_at", { ascending: false })
+      .limit(500),
+    supabase.from("vehicle_documents").select("id, verification_status").limit(500),
+    supabase.from("reports").select("id, status, created_at").limit(200),
+    supabase.from("sos_alerts").select("id, status, created_at").limit(200),
+  ]);
+
+  if (statsErr) throw statsErr;
+
+  return {
+    stats: stats as AdminDashboardStats,
+    profiles: (profiles ?? []) as any[],
+    vehicles: (vehicles ?? []) as any[],
+    rides: (rides ?? []) as any[],
+    bookings: (bookings ?? []) as any[],
+    documents: (documents ?? []) as any[],
+    reports: (reports ?? []) as any[],
+    sosAlerts: (sosAlerts ?? []) as any[],
   };
 }

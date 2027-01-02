@@ -7,7 +7,12 @@ import {
   type ReactNode,
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
-import { isSupabaseConfigured, supabase } from "../../lib/supabase";
+import {
+  clearAdminTabFlag,
+  isSupabaseConfigured,
+  moveAuthToSessionOnly,
+  supabase,
+} from "../../lib/supabase";
 import type { AdminRoleType, Profile } from "../../types/domain";
 
 interface AuthContextValue {
@@ -35,8 +40,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       supabase.from("admin_roles").select("role").eq("user_id", userId).maybeSingle(),
     ]);
 
+    const role = (adminData?.role as AdminRoleType | undefined) ?? null;
+    if (role) {
+      // Security: never leave Main Admin tokens persisted in localStorage across app restarts
+      moveAuthToSessionOnly();
+    }
+
     setProfile((profileData as Profile | null) ?? null);
-    setAdminRole((adminData?.role as AdminRoleType | undefined) ?? null);
+    setAdminRole(role);
   }, []);
 
   const refreshProfile = useCallback(async () => {
@@ -80,7 +91,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [loadUserDetails]);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
+    clearAdminTabFlag();
     setSession(null);
     setProfile(null);
     setAdminRole(null);

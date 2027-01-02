@@ -169,7 +169,10 @@ export function BookingsPage() {
                 {["pending", "accepted"].includes(b.status) && (
                   <button
                     type="button"
-                    onClick={() => setCancellingId(b.id)}
+                    onClick={() => {
+                      setCancellingId(b.id);
+                      setCancelReason("");
+                    }}
                     className="btn-outline py-1.5 text-xs text-red-600 dark:text-red-400"
                   >
                     <XCircle className="h-3.5 w-3.5" /> Cancel Booking
@@ -198,12 +201,31 @@ export function BookingsPage() {
                   />
                   <button
                     type="button"
-                    onClick={() => cancelMut.mutate({ id: b.id, reason: cancelReason })}
-                    className="btn-accent py-1.5 text-xs"
+                    disabled={cancelMut.isPending}
+                    onClick={() => {
+                      const trimmed = cancelReason.trim();
+                      if (!trimmed) {
+                        toast({
+                          variant: "error",
+                          title: "Reason required",
+                          description: "Please enter a short reason before cancelling.",
+                        });
+                        return;
+                      }
+                      cancelMut.mutate({ id: b.id, reason: trimmed });
+                    }}
+                    className="btn-accent py-1.5 text-xs disabled:opacity-60"
                   >
-                    Confirm Cancel
+                    {cancelMut.isPending ? "Cancelling..." : "Confirm Cancel"}
                   </button>
-                  <button type="button" onClick={() => setCancellingId(null)} className="btn-outline py-1.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCancellingId(null);
+                      setCancelReason("");
+                    }}
+                    className="btn-outline py-1.5 text-xs"
+                  >
                     Close
                   </button>
                 </div>

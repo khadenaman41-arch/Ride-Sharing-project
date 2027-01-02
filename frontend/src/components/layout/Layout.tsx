@@ -1,363 +1,402 @@
 import { useState, type ReactNode } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import {
   BarChart3,
   Bell,
   Car,
   CheckSquare,
   Flag,
+  History,
+  Home,
   LayoutDashboard,
   LogOut,
-  Menu,
-  MessageSquare,
+  MessageCircle,
   Moon,
-  PlusCircle,
+  Phone,
+  PhoneCall,
   Search,
+  Settings,
   Shield,
   ShieldAlert,
   Star,
   Sun,
   Ticket,
-  User,
   Users,
   X,
 } from "lucide-react";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { useTheme } from "../../app/providers/ThemeProvider";
-import { SupabaseConfigBanner } from "../shared/StatusUI";
+import { getEmergencyContacts } from "../../services/api";
+import { SOSModal, SupabaseConfigBanner } from "../shared/StatusUI";
+import { RouteLinkLogo } from "../shared/RouteLinkLogo";
 import { cn } from "../../lib/utils";
-
-function BrandMark() {
-  return (
-    <svg viewBox="0 0 32 32" className="h-8 w-8 shrink-0" fill="none" aria-hidden="true">
-      <rect width="32" height="32" rx="8" className="fill-navy-700 dark:fill-navy-500" />
-      <circle cx="10" cy="21" r="2.5" fill="#10B981" />
-      <circle cx="22" cy="11" r="2.5" fill="#FFFFFF" />
-      <path d="M10 18.5C10 14 22 18 22 13.5" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 function ThemeToggleButton() {
   const { resolvedTheme, toggleTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
+
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-slate-900/10 bg-white text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      title={isDark ? "Light mode" : "Dark mode"}
     >
-      {isDark ? <Sun className="h-4 w-4 stroke-[1.5] text-amber-400" /> : <Moon className="h-4 w-4 stroke-[1.5]" />}
+      {isDark ? <Sun className="h-4 w-4 stroke-[1.75]" /> : <Moon className="h-4 w-4 stroke-[1.75]" />}
     </button>
   );
 }
 
-export function Navbar() {
-  const { user, profile, isAdmin, signOut } = useAuth();
-  const navigate = useNavigate();
-  const [mobileOpen, setMobileOpen] = useState(false);
+function EmergencyContactsSheet({
+  open,
+  onClose,
+  onOpenSos,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onOpenSos: () => void;
+}) {
+  const { user } = useAuth();
+  const { data: contacts = [] } = useQuery({
+    queryKey: ["emergency-contacts", user?.id],
+    queryFn: () => getEmergencyContacts(user!.id),
+    enabled: Boolean(user?.id) && open,
+  });
 
-  const handleLogout = async () => {
-    await signOut();
-    navigate("/");
-  };
+  if (!open) return null;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-900/[0.08] bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95">
-      <SupabaseConfigBanner />
-      <div className="mx-auto flex h-[60px] max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-2.5">
-          <BrandMark />
-          <span className="text-[17px] font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-            Safar<span className="text-emerald-700 dark:text-emerald-400">Saathi</span>
-          </span>
-        </Link>
-
-        <nav className="hidden items-center gap-6 md:flex">
-          <Link to="/rides" className="text-[14px] font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">
-            Find ride
-          </Link>
-          <Link
-            to="/dashboard/offer-ride"
-            className="text-[14px] font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 p-3 sm:items-center">
+      <div className="w-full max-w-[416px] rounded-2xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+          <div className="flex items-center gap-2 text-red-700 dark:text-red-400">
+            <PhoneCall className="h-5 w-5" />
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              Emergency Contacts
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close emergency contacts"
+            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
-            Offer a ride
-          </Link>
-          <Link to="/how-it-works" className="text-[14px] font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">
-            How it works
-          </Link>
-          <Link to="/safety" className="text-[14px] font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">
-            Safety
-          </Link>
-          <Link to="/about" className="text-[14px] font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">
-            About
-          </Link>
-        </nav>
+            <X className="h-4 w-4" />
+          </button>
+        </div>
 
-        <div className="hidden items-center gap-2.5 md:flex">
-          <ThemeToggleButton />
-          {user ? (
-            <>
-              <Link
-                to="/dashboard/notifications"
-                className="flex h-9 w-9 items-center justify-center rounded-[8px] text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-                aria-label="Notifications"
-              >
-                <Bell className="h-4 w-4 stroke-[1.5]" />
-              </Link>
-              <Link to="/dashboard" className="btn-primary h-9 px-3.5 py-0 text-[13px]">
-                <LayoutDashboard className="h-4 w-4 stroke-[1.5]" />
-                {profile?.full_name?.split(" ")[0] ?? "Dashboard"}
-              </Link>
-              {isAdmin && (
-                <Link to="/admin" className="btn-outline h-9 px-3.5 py-0 text-[13px]">
-                  <Shield className="h-4 w-4 stroke-[1.5] text-emerald-700 dark:text-emerald-400" /> Admin
-                </Link>
-              )}
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex h-9 w-9 items-center justify-center rounded-[8px] text-slate-500 transition-colors hover:bg-slate-100 hover:text-red-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-red-400"
-                title="Log out"
-                aria-label="Log out"
-              >
-                <LogOut className="h-4 w-4 stroke-[1.5]" />
-              </button>
-            </>
+        <a
+          href="tel:112"
+          className="mt-4 flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700 hover:bg-red-100 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-300"
+        >
+          <span className="flex items-center gap-2">
+            <ShieldAlert className="h-4 w-4" /> India Emergency Helpline
+          </span>
+          <span className="font-mono text-base">Call 112</span>
+        </a>
+
+        <div className="mt-4 space-y-2">
+          {!user ? (
+            <p className="rounded-xl border border-dashed border-slate-300 px-3 py-4 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
+              Log in to view and call your saved emergency contacts.
+            </p>
+          ) : contacts.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-slate-300 px-3 py-4 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
+              No emergency contacts saved yet. Add one in your Profile.
+            </p>
           ) : (
-            <>
-              <Link
-                to="/login"
-                className="px-3 py-1.5 text-[14px] font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+            contacts.map((c) => (
+              <div
+                key={c.id}
+                className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm dark:border-slate-700"
               >
-                Log in
-              </Link>
-              <Link to="/signup" className="btn-primary h-9 px-4 py-0 text-[13px]">
-                Sign up
-              </Link>
-            </>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="truncate font-semibold text-slate-900 dark:text-slate-100">
+                      {c.name}
+                    </span>
+                    {c.is_primary && (
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                        <Star className="h-2.5 w-2.5 fill-current" /> Primary
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {c.relationship} · {c.phone}
+                  </p>
+                </div>
+                <a
+                  href={`tel:${c.phone}`}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                >
+                  <Phone className="h-3.5 w-3.5" /> Call
+                </a>
+              </div>
+            ))
           )}
         </div>
 
-        <div className="flex items-center gap-2 md:hidden">
-          <ThemeToggleButton />
-          <button
-            type="button"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="flex h-9 w-9 items-center justify-center rounded-[8px] text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
-            aria-label="Toggle menu"
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+          {user && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenSos();
+              }}
+              className="btn-accent flex-1 py-2 text-xs"
+            >
+              <ShieldAlert className="h-4 w-4" /> Send SOS Alert
+            </button>
+          )}
+          <Link
+            to={user ? "/dashboard/profile" : "/login"}
+            onClick={onClose}
+            className="btn-outline flex-1 py-2 text-xs"
           >
-            {mobileOpen ? <X className="h-5 w-5 stroke-[1.5]" /> : <Menu className="h-5 w-5 stroke-[1.5]" />}
-          </button>
+            {user ? "Add / Edit Contacts" : "Log in"}
+          </Link>
         </div>
       </div>
-
-      {mobileOpen && (
-        <div className="border-t border-slate-900/[0.08] bg-white px-4 py-4 dark:border-slate-800 dark:bg-slate-900 md:hidden">
-          <div className="flex flex-col gap-3 text-sm font-medium text-slate-700 dark:text-slate-200">
-            <Link to="/rides" onClick={() => setMobileOpen(false)}>Find ride</Link>
-            <Link to="/dashboard/offer-ride" onClick={() => setMobileOpen(false)}>Offer a ride</Link>
-            <Link to="/how-it-works" onClick={() => setMobileOpen(false)}>How it works</Link>
-            <Link to="/safety" onClick={() => setMobileOpen(false)}>Safety</Link>
-            <Link to="/about" onClick={() => setMobileOpen(false)}>About</Link>
-            <Link to="/contact" onClick={() => setMobileOpen(false)}>Contact</Link>
-            <div className="mt-2 flex gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-              {user ? (
-                <>
-                  <Link to="/dashboard" onClick={() => setMobileOpen(false)} className="btn-primary flex-1">
-                    Dashboard
-                  </Link>
-                  <button type="button" onClick={handleLogout} className="btn-outline">
-                    Log out
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link to="/login" onClick={() => setMobileOpen(false)} className="btn-outline flex-1">
-                    Log in
-                  </Link>
-                  <Link to="/signup" onClick={() => setMobileOpen(false)} className="btn-primary flex-1">
-                    Sign up
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-    </header>
+    </div>
   );
 }
 
-export function Footer() {
+function MobileHeader() {
+  const { user, profile } = useAuth();
+  const [emergencyOpen, setEmergencyOpen] = useState(false);
+  const [sosOpen, setSosOpen] = useState(false);
+  const initials = (profile?.full_name ?? user?.email ?? "U")
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
-    <footer className="border-t border-slate-900/[0.08] bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-      <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
-        <div>
-          <div className="flex items-center gap-2">
-            <BrandMark />
-            <span className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              Safar<span className="text-emerald-700 dark:text-emerald-400">Saathi</span>
-            </span>
+    <>
+      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-[#0F172A]/95">
+        <SupabaseConfigBanner />
+        <div className="flex h-16 items-center justify-between px-4">
+          <Link to="/" aria-label="SafarSaathi Home">
+            <RouteLinkLogo compact />
+          </Link>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setEmergencyOpen(true)}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50"
+              aria-label="Emergency Contacts"
+              title="Emergency Contacts & SOS"
+            >
+              <PhoneCall className="h-5 w-5 stroke-[1.75]" />
+            </button>
+            <Link
+              to={user ? "/dashboard/notifications" : "/login"}
+              className="relative flex h-9 w-9 items-center justify-center rounded-full text-navy-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              aria-label="Notifications"
+            >
+              <Bell className="h-5 w-5 stroke-[1.75]" />
+            </Link>
+            <Link
+              to={user ? "/dashboard/profile" : "/login"}
+              className="ml-0.5 flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-navy-100 text-xs font-bold text-navy-700 ring-2 ring-white dark:bg-navy-900 dark:text-navy-200 dark:ring-slate-900"
+              aria-label="Profile"
+            >
+              {profile?.avatar_url ? (
+                <img src={profile.avatar_url} alt={profile.full_name} className="h-full w-full object-cover" />
+              ) : (
+                initials
+              )}
+            </Link>
           </div>
-          <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
-            Shared bike and car journeys across Indore and nearby Madhya Pradesh routes.
-          </p>
         </div>
-        <div>
-          <h4 className="text-sm font-medium text-slate-900 dark:text-slate-100">Platform</h4>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><Link to="/rides" className="hover:text-slate-900 dark:hover:text-white">Find a ride</Link></li>
-            <li><Link to="/dashboard/offer-ride" className="hover:text-slate-900 dark:hover:text-white">Offer a ride</Link></li>
-            <li><Link to="/how-it-works" className="hover:text-slate-900 dark:hover:text-white">How it works</Link></li>
-          </ul>
-        </div>
-        <div>
-          <h4 className="text-sm font-medium text-slate-900 dark:text-slate-100">Trust and safety</h4>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><Link to="/safety" className="hover:text-slate-900 dark:hover:text-white">Safety center</Link></li>
-            <li><Link to="/about" className="hover:text-slate-900 dark:hover:text-white">About</Link></li>
-            <li><Link to="/contact" className="hover:text-slate-900 dark:hover:text-white">Contact support</Link></li>
-          </ul>
-        </div>
-        <div>
-          <h4 className="text-sm font-medium text-slate-900 dark:text-slate-100">Indore corridors</h4>
-          <ul className="mt-3 space-y-2 text-sm text-slate-500 dark:text-slate-400">
-            <li>All Indore to Satsang Ghar (Khandwa Naka)</li>
-            <li>Vijay Nagar to Super Corridor</li>
-            <li>Bhawarkua to Vijay Nagar</li>
-            <li>Indore to Ujjain, Dewas and Bhopal</li>
-          </ul>
-        </div>
+      </header>
+
+      <EmergencyContactsSheet
+        open={emergencyOpen}
+        onClose={() => setEmergencyOpen(false)}
+        onOpenSos={() => setSosOpen(true)}
+      />
+      <SOSModal open={sosOpen} onClose={() => setSosOpen(false)} />
+    </>
+  );
+}
+
+function BottomNav() {
+  const location = useLocation();
+  const navItems = [
+    { to: "/", label: "Home", icon: Home, match: (p: string) => p === "/" },
+    {
+      to: "/rides",
+      label: "Search",
+      icon: Search,
+      match: (p: string) => p.startsWith("/rides"),
+    },
+    {
+      to: "/dashboard/messages",
+      label: "Chat",
+      icon: MessageCircle,
+      match: (p: string) => p.startsWith("/dashboard/messages"),
+    },
+    {
+      to: "/dashboard/history",
+      label: "History",
+      icon: History,
+      match: (p: string) =>
+        p.startsWith("/dashboard/history") ||
+        p.startsWith("/dashboard/bookings") ||
+        p.startsWith("/dashboard/my-rides"),
+    },
+    {
+      to: "/dashboard/profile",
+      label: "Profile",
+      icon: Settings,
+      match: (p: string) =>
+        p === "/dashboard" ||
+        p.startsWith("/dashboard/profile") ||
+        p.startsWith("/dashboard/vehicles") ||
+        p.startsWith("/dashboard/reviews") ||
+        p.startsWith("/dashboard/notifications"),
+    },
+  ];
+
+  return (
+    <nav
+      aria-label="Primary navigation"
+      className="fixed bottom-0 left-1/2 z-40 w-full max-w-[440px] -translate-x-1/2 border-t border-slate-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-slate-800 dark:bg-[#0F172A]/95"
+    >
+      <div className="grid grid-cols-5">
+        {navItems.map((item) => {
+          const active = item.match(location.pathname);
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={cn(
+                "flex flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-medium transition-colors",
+                active
+                  ? "text-emerald-700 dark:text-emerald-400"
+                  : "text-slate-500 hover:text-navy-700 dark:text-slate-400 dark:hover:text-slate-200",
+              )}
+            >
+              <Icon className={cn("h-5 w-5", active ? "stroke-[2.25]" : "stroke-[1.75]")} />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
       </div>
-      <div className="border-t border-slate-900/[0.06] py-5 text-center text-xs text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
-        © {new Date().getFullYear()} SafarSaathi · Indore, Madhya Pradesh
+    </nav>
+  );
+}
+
+function MobileAppFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="min-h-screen bg-[#ECEFF3] dark:bg-[#070B14]">
+      <div className="relative mx-auto flex min-h-screen w-full max-w-[440px] flex-col bg-[#F6F7F9] shadow-sm sm:border-x sm:border-slate-200/80 dark:bg-[#0B111E] dark:sm:border-slate-800">
+        <MobileHeader />
+        <main className="flex-1 pb-24">{children}</main>
+        <BottomNav />
       </div>
-    </footer>
+    </div>
   );
 }
 
 export function PublicLayout() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <main className="flex-1">
-        <Outlet />
-      </main>
-      <Footer />
-    </div>
-  );
-}
-
-function SidebarLink({ to, icon, label, end = false }: { to: string; icon: ReactNode; label: string; end?: boolean }) {
-  return (
-    <NavLink
-      to={to}
-      end={end}
-      className={({ isActive }) =>
-        cn(
-          "flex h-9 items-center gap-2.5 rounded-[8px] px-3 text-[14px] font-medium transition-colors duration-150 ease-calm",
-          isActive
-            ? "bg-navy-700 text-white dark:bg-navy-500"
-            : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white",
-        )
-      }
-    >
-      <span className="flex w-5 shrink-0 items-center justify-center">{icon}</span>
-      <span className="truncate">{label}</span>
-    </NavLink>
+    <MobileAppFrame>
+      <Outlet />
+    </MobileAppFrame>
   );
 }
 
 export function DashboardLayout() {
-  const { isAdmin } = useAuth();
   return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <div className="mx-auto flex w-full max-w-[1440px] flex-1 gap-6 px-4 py-6 sm:px-6 lg:px-8">
-        <aside className="hidden w-[248px] shrink-0 lg:block">
-          <div className="card sticky top-20 p-3">
-            <p className="mb-2 px-3 pt-1 text-xs font-medium text-slate-500 dark:text-slate-400">Traveller menu</p>
-            <div className="flex flex-col gap-0.5">
-              <SidebarLink to="/dashboard" end icon={<LayoutDashboard className="h-4 w-4 stroke-[1.5]" />} label="Overview" />
-              <SidebarLink to="/dashboard/profile" icon={<User className="h-4 w-4 stroke-[1.5]" />} label="Profile" />
-              <SidebarLink to="/dashboard/vehicles" icon={<Car className="h-4 w-4 stroke-[1.5]" />} label="Vehicles" />
-              <SidebarLink to="/dashboard/offer-ride" icon={<PlusCircle className="h-4 w-4 stroke-[1.5]" />} label="Offer a ride" />
-              <SidebarLink to="/dashboard/my-rides" icon={<Search className="h-4 w-4 stroke-[1.5]" />} label="Published rides" />
-              <SidebarLink to="/dashboard/bookings" icon={<Ticket className="h-4 w-4 stroke-[1.5]" />} label="Bookings" />
-              <SidebarLink to="/dashboard/messages" icon={<MessageSquare className="h-4 w-4 stroke-[1.5]" />} label="Messages" />
-              <SidebarLink to="/dashboard/notifications" icon={<Bell className="h-4 w-4 stroke-[1.5]" />} label="Notifications" />
-              <SidebarLink to="/dashboard/reviews" icon={<Star className="h-4 w-4 stroke-[1.5]" />} label="Reviews" />
-            </div>
-            {isAdmin && (
-              <div className="mt-4 border-t border-slate-900/[0.06] pt-3 dark:border-slate-800">
-                <p className="mb-2 px-3 text-xs font-medium text-slate-500 dark:text-slate-400">Administration</p>
-                <SidebarLink to="/admin" icon={<Shield className="h-4 w-4 stroke-[1.5]" />} label="Admin console" />
-              </div>
-            )}
-          </div>
-        </aside>
-        <main className="min-w-0 flex-1">
-          <div className="mb-4 flex gap-2 overflow-x-auto pb-2 lg:hidden">
-            {[
-              { to: "/dashboard", label: "Overview" },
-              { to: "/dashboard/profile", label: "Profile" },
-              { to: "/dashboard/vehicles", label: "Vehicles" },
-              { to: "/dashboard/offer-ride", label: "Offer ride" },
-              { to: "/dashboard/my-rides", label: "My rides" },
-              { to: "/dashboard/bookings", label: "Bookings" },
-              { to: "/dashboard/messages", label: "Messages" },
-              { to: "/dashboard/notifications", label: "Alerts" },
-              { to: "/dashboard/reviews", label: "Reviews" },
-            ].map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === "/dashboard"}
-                className={({ isActive }) =>
-                  cn(
-                    "whitespace-nowrap rounded-[8px] px-3 py-1.5 text-xs font-medium transition-colors",
-                    isActive
-                      ? "bg-navy-700 text-white dark:bg-navy-500"
-                      : "bg-white text-slate-600 ring-1 ring-slate-900/10 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700",
-                  )
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </div>
-          <Outlet />
-        </main>
+    <MobileAppFrame>
+      <div className="px-4 py-4">
+        <Outlet />
       </div>
-    </div>
+    </MobileAppFrame>
   );
 }
 
 export function AdminLayout() {
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
+
+  const links = [
+    { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
+    { to: "/admin/verification", label: "Verification", icon: CheckSquare },
+    { to: "/admin/users", label: "Users", icon: Users },
+    { to: "/admin/rides", label: "Rides", icon: Car },
+    { to: "/admin/bookings", label: "Bookings", icon: Ticket },
+    { to: "/admin/reports", label: "Reports & SOS", icon: Flag },
+    { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+  ];
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate("/login", { replace: true });
+  };
+
   return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <div className="mx-auto flex w-full max-w-[1440px] flex-1 gap-6 px-4 py-6 sm:px-6 lg:px-8">
-        <aside className="hidden w-[248px] shrink-0 lg:block">
-          <div className="card sticky top-20 p-3">
-            <p className="mb-2 px-3 pt-1 text-xs font-medium text-slate-500 dark:text-slate-400">Admin console</p>
-            <div className="flex flex-col gap-0.5">
-              <SidebarLink to="/admin" end icon={<ShieldAlert className="h-4 w-4 stroke-[1.5]" />} label="Overview" />
-              <SidebarLink to="/admin/verification" icon={<CheckSquare className="h-4 w-4 stroke-[1.5]" />} label="Verifications" />
-              <SidebarLink to="/admin/users" icon={<Users className="h-4 w-4 stroke-[1.5]" />} label="Users" />
-              <SidebarLink to="/admin/rides" icon={<Car className="h-4 w-4 stroke-[1.5]" />} label="Rides" />
-              <SidebarLink to="/admin/bookings" icon={<Ticket className="h-4 w-4 stroke-[1.5]" />} label="Bookings" />
-              <SidebarLink to="/admin/reports" icon={<Flag className="h-4 w-4 stroke-[1.5]" />} label="Reports & SOS" />
-              <SidebarLink to="/admin/analytics" icon={<BarChart3 className="h-4 w-4 stroke-[1.5]" />} label="Analytics" />
-            </div>
+    <div className="min-h-screen bg-[#F6F7F9] dark:bg-[#0B111E]">
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-[#0F172A]/95">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <Link to="/admin">
+              <RouteLinkLogo compact />
+            </Link>
+            <span className="inline-flex items-center gap-1 rounded-full bg-navy-50 px-2.5 py-0.5 text-[11px] font-semibold text-navy-700 dark:bg-navy-900 dark:text-navy-200">
+              <Shield className="h-3 w-3" /> Main Admin
+            </span>
           </div>
-        </aside>
-        <main className="min-w-0 flex-1">
-          <Outlet />
-        </main>
+          <div className="flex items-center gap-2">
+            <ThemeToggleButton />
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="btn-outline py-1.5 text-xs text-red-600 dark:text-red-400"
+              title="Logout"
+            >
+              <LogOut className="h-3.5 w-3.5" /> Log out
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="grid gap-6 lg:grid-cols-12">
+          <aside className="lg:col-span-3">
+            <nav className="card sticky top-20 space-y-1 p-2.5">
+              {links.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    cn(
+                      "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                      isActive
+                        ? "bg-navy-700 text-white dark:bg-navy-500"
+                        : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
+                    )
+                  }
+                >
+                  <item.icon className="h-4 w-4 shrink-0" />
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
+            </nav>
+          </aside>
+          <section className="min-w-0 lg:col-span-9">
+            <Outlet />
+          </section>
+        </div>
       </div>
     </div>
   );

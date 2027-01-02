@@ -111,9 +111,10 @@ serve(async (req) => {
         phone,
         provider: smsResult.provider,
         expires_at: expiresAt,
+        ...(smsResult.provider === "mock" ? { demo_otp: otp } : {}),
         message: smsResult.delivered
           ? "Verification OTP sent to your mobile number."
-          : "OTP generated in mock SMS mode (configure SMS_PROVIDER for live SMS delivery).",
+          : "SMS gateway is not configured yet (Test Mode) — use the OTP shown below to verify your number.",
       });
     }
 

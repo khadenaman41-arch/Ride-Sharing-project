@@ -119,12 +119,19 @@ export function RideDetailsPage() {
   const unitPrice = activeStop?.price_from_origin ?? ride.price_per_seat;
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <div className="card p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <StatusPill status={ride.status} />
+    <div className="space-y-4 px-4 py-4">
+      <div className="space-y-4">
+        <div className="space-y-4">
+          <div className="card p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <StatusPill status={ride.status} />
+                {ride.ride_type === "women_friendly" && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+                    <Shield className="h-3 w-3" /> Women Friendly
+                  </span>
+                )}
+              </div>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={handleShare} className="btn-outline py-1.5 text-xs">
                   <Share2 className="h-3.5 w-3.5 stroke-[1.5]" /> Share trip
@@ -238,6 +245,11 @@ export function RideDetailsPage() {
                     )}
                     {vehicle.manufacturer} {vehicle.model}
                   </div>
+                  {vehicle.registration_number && (
+                    <p className="mt-0.5 font-mono text-xs font-semibold text-navy-700 dark:text-emerald-400">
+                      {vehicle.registration_number}
+                    </p>
+                  )}
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     {vehicle.color ? `${vehicle.color} · ` : ""}
                     {ride.helmet_provided ? "Helmet provided · " : ""}
@@ -265,8 +277,8 @@ export function RideDetailsPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-1">
-          <div className="card sticky top-20 p-6">
+        <div>
+          <div className="card p-5">
             <div className="flex items-baseline justify-between border-b border-slate-900/[0.06] pb-4 dark:border-slate-800">
               <div>
                 <p className="font-mono text-2xl font-medium text-slate-900 tabular dark:text-slate-100">

@@ -1,13 +1,24 @@
 import { z } from "zod";
 
 export const loginSchema = z.object({
-  email: z.string().email("Enter a valid email address"),
+  identifier: z
+    .string()
+    .trim()
+    .min(3, "Enter your User ID, email, or 10-digit mobile number"),
   password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
 export const signupSchema = z
   .object({
     full_name: z.string().trim().min(2, "Full name must be at least 2 characters"),
+    username: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(
+        /^[a-z0-9._-]{3,30}$/,
+        "User ID must be 3–30 chars (letters, numbers, ., _, -)",
+      ),
     email: z.string().email("Enter a valid email address"),
     city: z.string().trim().min(2, "Enter your city"),
     phone: z
@@ -24,6 +35,12 @@ export const signupSchema = z
 
 export const profileSchema = z.object({
   full_name: z.string().trim().min(2, "Full name is required"),
+  username: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9._-]{3,30}$/, "User ID must be 3–30 chars (letters, numbers, ., _, -)")
+    .or(z.literal("")),
   phone: z
     .string()
     .trim()
@@ -32,32 +49,25 @@ export const profileSchema = z.object({
   city: z.string().trim().min(2, "City is required"),
   gender: z.enum(["male", "female", "other", "prefer_not_to_say"]).optional().nullable(),
   date_of_birth: z.string().optional().nullable(),
-  bio: z.string().max(500, "Bio cannot exceed 500 characters").optional().nullable(),
 });
 
-export const vehicleSchema = z
-  .object({
-    vehicle_type: z.enum(["bike", "car"]),
-    registration_number: z
-      .string()
-      .trim()
-      .min(6, "Enter valid registration number (e.g., MP09AB1234)")
-      .max(15),
-    manufacturer: z.string().trim().min(2, "Manufacturer is required"),
-    model: z.string().trim().min(1, "Model is required"),
-    color: z.string().trim().optional(),
-    year: z.coerce.number().int().min(1995).max(new Date().getFullYear() + 1).optional(),
-    max_passenger_capacity: z.coerce.number().int().min(1).max(6),
-    insurance_policy_number: z.string().trim().optional(),
-    insurance_expiry: z.string().optional(),
-  })
-  .refine(
-    (data) => (data.vehicle_type === "bike" ? data.max_passenger_capacity === 1 : true),
-    {
-      message: "Bikes can carry at most 1 passenger seat",
-      path: ["max_passenger_capacity"],
-    },
-  );
+export const INDIAN_RTO_REGEX = /^[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{4}$/;
+
+export function normalizeRegistrationNumber(raw: string): string {
+  return raw.toUpperCase().replace(/[\s-]/g, "").trim();
+}
+
+export const vehicleSchema = z.object({
+  vehicle_type: z.enum(["bike", "car"]),
+  registration_number: z
+    .string()
+    .trim()
+    .transform((v) => normalizeRegistrationNumber(v))
+    .refine(
+      (v) => INDIAN_RTO_REGEX.test(v),
+      "Enter a valid Indian vehicle number (e.g., MP09AB1234)",
+    ),
+});
 
 export const rideStopSchema = z.object({
   location_name: z.string().trim().min(2, "Stop name is required"),

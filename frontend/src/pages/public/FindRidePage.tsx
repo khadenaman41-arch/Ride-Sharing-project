@@ -2,384 +2,350 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
+  BadgeCheck,
   Bike,
+  Calendar,
   Car,
-  Clock,
-  Filter,
   MapPin,
   Search,
+  Shield,
   Star,
-  Users,
 } from "lucide-react";
 import { searchMatchingRides } from "../../services/api";
 import { LocationInput } from "../../components/maps/LocationInput";
-import { CardSkeleton, EmptyState, ErrorState, VerifiedBadge } from "../../components/shared/StatusUI";
-import { formatDateOnly, formatFare, formatTimeOnly, getErrorMessage } from "../../lib/utils";
-import type { VehicleType } from "../../types/domain";
+import { CardSkeleton, EmptyState, ErrorState } from "../../components/shared/StatusUI";
+import { cn, formatDateOnly, formatINR, formatTimeOnly, getErrorMessage } from "../../lib/utils";
+import type { RideType, VehicleType } from "../../types/domain";
 
-const PAGE_SIZE = 10;
+type FilterChip = "all" | "car" | "bike" | "women_friendly";
 
 export function FindRidePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [originQuery, setOriginQuery] = useState(searchParams.get("from") ?? "");
   const [destQuery, setDestQuery] = useState(searchParams.get("to") ?? "");
-  const [originLat, setOriginLat] = useState<number | null>(
-    searchParams.get("olat") ? Number(searchParams.get("olat")) : null,
-  );
-  const [originLng, setOriginLng] = useState<number | null>(
-    searchParams.get("olng") ? Number(searchParams.get("olng")) : null,
-  );
-  const [destLat, setDestLat] = useState<number | null>(
-    searchParams.get("dlat") ? Number(searchParams.get("dlat")) : null,
-  );
-  const [destLng, setDestLng] = useState<number | null>(
-    searchParams.get("dlng") ? Number(searchParams.get("dlng")) : null,
-  );
   const [travelDate, setTravelDate] = useState(searchParams.get("date") ?? "");
-  const [seatsNeeded, setSeatsNeeded] = useState(Number(searchParams.get("seats") ?? 1));
-  const [vehicleType, setVehicleType] = useState<VehicleType | "">(
-    (searchParams.get("vehicle") as VehicleType | "") ?? "",
-  );
-  const [maxPrice, setMaxPrice] = useState(searchParams.get("maxPrice") ?? "");
-  const [page, setPage] = useState(0);
+  const [seatsNeeded] = useState(Number(searchParams.get("seats") ?? 1));
+  const [showEditor, setShowEditor] = useState(false);
 
-  const queryKey = [
-    "search-rides",
-    originQuery,
-    destQuery,
-    originLat,
-    originLng,
-    destLat,
-    destLng,
-    travelDate,
-    seatsNeeded,
-    vehicleType,
-    maxPrice,
-    page,
-  ];
+  const initialChip: FilterChip =
+    searchParams.get("rideType") === "women_friendly"
+      ? "women_friendly"
+      : searchParams.get("vehicle") === "car"
+      ? "car"
+      : searchParams.get("vehicle") === "bike"
+      ? "bike"
+      : "all";
+
+  const [activeChip, setActiveChip] = useState<FilterChip>(initialChip);
+
+  const vehicleType: VehicleType | "" =
+    activeChip === "car" ? "car" : activeChip === "bike" ? "bike" : "";
+  const rideType: RideType | "" =
+    activeChip === "women_friendly" ? "women_friendly" : "";
 
   const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey,
+    queryKey: ["search-rides", originQuery, destQuery, travelDate, seatsNeeded, vehicleType, rideType],
     queryFn: () =>
       searchMatchingRides({
-        originQuery,
-        destQuery,
-        originLat,
-        originLng,
-        destLat,
-        destLng,
+        originQuery: originQuery.trim() || undefined,
+        destQuery: destQuery.trim() || undefined,
         travelDate: travelDate || undefined,
         seatsNeeded,
         vehicleType,
-        maxPrice: maxPrice !== "" ? Number(maxPrice) : null,
-        limit: PAGE_SIZE,
-        offset: page * PAGE_SIZE,
+        rideType,
+        limit: 30,
+        offset: 0,
       }),
   });
 
-  const handleApplyFilters = (e: React.FormEvent) => {
+  const handleApplySearch = (e: React.FormEvent) => {
     e.preventDefault();
-    setPage(0);
     const next = new URLSearchParams();
-    if (originQuery) next.set("from", originQuery);
-    if (destQuery) next.set("to", destQuery);
+    if (originQuery.trim()) next.set("from", originQuery.trim());
+    if (destQuery.trim()) next.set("to", destQuery.trim());
     if (travelDate) next.set("date", travelDate);
     if (vehicleType) next.set("vehicle", vehicleType);
-    if (maxPrice !== "") next.set("maxPrice", maxPrice);
-    next.set("seats", String(seatsNeeded));
+    if (rideType) next.set("rideType", rideType);
     setSearchParams(next);
+    setShowEditor(false);
   };
 
-  const totalCount = data?.[0]?.total_count ?? 0;
-  const totalPages = Math.max(1, Math.ceil(Number(totalCount) / PAGE_SIZE));
+  const routeTitle =
+    originQuery && destQuery
+      ? `${originQuery} → ${destQuery}`
+      : originQuery
+      ? `From ${originQuery}`
+      : destQuery
+      ? `To ${destQuery}`
+      : "All available routes";
+
+  const chips: Array<{ id: FilterChip; label: string; icon?: typeof Shield }> = [
+    { id: "all", label: "All" },
+    { id: "car", label: "Cars" },
+    { id: "bike", label: "Bikes" },
+    { id: "women_friendly", label: "With Women", icon: Shield },
+  ];
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-6">
-        <h1 className="text-[28px] font-medium leading-tight text-slate-900 dark:text-slate-100 sm:text-[34px]">
-          Find a ride in Indore
-        </h1>
-        <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
-          Match rides across Indore localities, Radha Soami Satsang Ghar (Khandwa Naka), and nearby corridors.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {[
-            { label: "All to Satsang Ghar (Khandwa Naka)", from: "", to: "Radha Soami Satsang Ghar, Khandwa Naka, Indore" },
-            { label: "Vijay Nagar to Satsang Ghar", from: "Vijay Nagar, Indore", to: "Radha Soami Satsang Ghar, Khandwa Naka, Indore" },
-            { label: "Rajwada to Satsang Ghar", from: "Rajwada, Indore", to: "Radha Soami Satsang Ghar, Khandwa Naka, Indore" },
-            { label: "Super Corridor to Satsang Ghar", from: "Super Corridor, Indore", to: "Radha Soami Satsang Ghar, Khandwa Naka, Indore" },
-            { label: "Rau to Satsang Ghar", from: "Rau / IIM Indore", to: "Radha Soami Satsang Ghar, Khandwa Naka, Indore" },
-            { label: "Vijay Nagar to Super Corridor", from: "Vijay Nagar, Indore", to: "Super Corridor, Indore" },
-          ].map((preset) => (
-            <button
-              key={preset.label}
-              type="button"
-              onClick={() => {
-                setOriginQuery(preset.from);
-                setDestQuery(preset.to);
-                setOriginLat(null);
-                setOriginLng(null);
-                setDestLat(null);
-                setDestLng(null);
-                setPage(0);
-              }}
-              className="rounded-[6px] border border-slate-900/10 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Filter Form */}
-      <form onSubmit={handleApplyFilters} className="card mb-8 grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-6">
-        <LocationInput
-          label="From"
-          value={originQuery}
-          placeholder="Vijay Nagar, Indore"
-          onTextChange={(t) => {
-            setOriginQuery(t);
-            setOriginLat(null);
-            setOriginLng(null);
-          }}
-          onSelect={(loc) => {
-            setOriginQuery(loc.name);
-            setOriginLat(loc.lat);
-            setOriginLng(loc.lng);
-          }}
-        />
-        <LocationInput
-          label="Destination"
-          value={destQuery}
-          placeholder="Satsang Ghar, Khandwa Naka"
-          onTextChange={(t) => {
-            setDestQuery(t);
-            setDestLat(null);
-            setDestLng(null);
-          }}
-          onSelect={(loc) => {
-            setDestQuery(loc.name);
-            setDestLat(loc.lat);
-            setDestLng(loc.lng);
-          }}
-        />
-        <div>
-          <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">Date</label>
-          <input
-            type="date"
-            value={travelDate}
-            onChange={(e) => setTravelDate(e.target.value)}
-            className="input-field mt-1"
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">Vehicle</label>
-          <select
-            value={vehicleType}
-            onChange={(e) => setVehicleType(e.target.value as VehicleType | "")}
-            className="input-field mt-1"
+    <div className="space-y-4 px-4 py-4">
+      {/* Compact Sticky Search Card */}
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setShowEditor((s) => !s)}
+            className="min-w-0 flex-1 text-left"
           >
-            <option value="">Bike &amp; Car</option>
-            <option value="car">Car</option>
-            <option value="bike">Bike</option>
-          </select>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">Seats</label>
-            <input
-              type="number"
-              min={1}
-              max={6}
-              value={seatsNeeded}
-              onChange={(e) => setSeatsNeeded(Math.max(1, Number(e.target.value)))}
-              className="input-field mt-1 tabular"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">Max ₹</label>
-            <input
-              type="number"
-              min={0}
-              placeholder="0 = Free"
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(e.target.value)}
-              className="input-field mt-1 tabular"
-            />
-          </div>
-        </div>
-        <div className="flex flex-col justify-end gap-2">
-          <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
-            <input
-              type="checkbox"
-              checked={maxPrice === "0"}
-              onChange={(e) => {
-                setMaxPrice(e.target.checked ? "0" : "");
-                setPage(0);
-              }}
-              className="h-3.5 w-3.5 rounded border-slate-300 text-emerald-700 dark:border-slate-600"
-            />
-            Free / No payment only
-          </label>
-          <button type="submit" className="btn-primary w-full">
-            <Filter className="h-4 w-4 stroke-[1.5]" /> Search
+            <div className="flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-slate-100">
+              <MapPin className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <span className="truncate">{routeTitle}</span>
+            </div>
+            <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+              <Calendar className="h-3.5 w-3.5 shrink-0" />
+              <span>{travelDate ? travelDate : "Any date · Tap to filter"}</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowEditor((s) => !s)}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-navy-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-navy-800 dark:bg-navy-500"
+          >
+            <Search className="h-3.5 w-3.5" /> Search
           </button>
         </div>
-      </form>
 
-      {/* Results */}
+        {showEditor && (
+          <form
+            onSubmit={handleApplySearch}
+            className="mt-3.5 space-y-3 border-t border-slate-100 pt-3.5 dark:border-slate-800"
+          >
+            <LocationInput
+              label="From"
+              value={originQuery}
+              placeholder="Indore"
+              onTextChange={setOriginQuery}
+              onSelect={(loc) => setOriginQuery(loc.name)}
+            />
+            <LocationInput
+              label="To"
+              value={destQuery}
+              placeholder="Betul"
+              onTextChange={setDestQuery}
+              onSelect={(loc) => setDestQuery(loc.name)}
+            />
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
+                Date
+              </label>
+              <input
+                type="date"
+                value={travelDate}
+                onChange={(e) => setTravelDate(e.target.value)}
+                className="input-field mt-1"
+              />
+            </div>
+            <div className="flex gap-2">
+              <button type="submit" className="btn-primary flex-1 py-2 text-xs">
+                Apply Filters
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOriginQuery("");
+                  setDestQuery("");
+                  setTravelDate("");
+                  setActiveChip("all");
+                  setSearchParams(new URLSearchParams());
+                  setShowEditor(false);
+                }}
+                className="btn-outline py-2 text-xs"
+              >
+                Clear
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+
+      {/* Horizontal Filter Pill Chips */}
+      <div className="flex gap-2 overflow-x-auto pb-1 whitespace-nowrap">
+        {chips.map((chip) => {
+          const active = activeChip === chip.id;
+          const Icon = chip.icon;
+          return (
+            <button
+              key={chip.id}
+              type="button"
+              onClick={() => setActiveChip(chip.id)}
+              className={cn(
+                "inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition",
+                active
+                  ? "bg-navy-700 text-white shadow-sm dark:bg-navy-500"
+                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300",
+              )}
+            >
+              {Icon && <Icon className={cn("h-3.5 w-3.5", active ? "text-white" : "text-emerald-600 dark:text-emerald-400")} />}
+              {chip.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Ride Cards List */}
       {isLoading ? (
-        <CardSkeleton count={4} />
+        <CardSkeleton count={3} />
       ) : isError ? (
         <ErrorState message={getErrorMessage(error)} onRetry={() => refetch()} />
       ) : !data || data.length === 0 ? (
         <EmptyState
-          icon={<Search className="h-5 w-5 stroke-[1.5]" />}
+          icon={<Search className="h-6 w-6" />}
           title="No matching rides found"
-          description="Try broadening your date, increasing your maximum budget, or clearing location filters."
+          description="Try switching filter chips or clearing your route/date."
           action={
             <button
               type="button"
               onClick={() => {
                 setOriginQuery("");
                 setDestQuery("");
-                setOriginLat(null);
-                setOriginLng(null);
-                setDestLat(null);
-                setDestLng(null);
                 setTravelDate("");
-                setVehicleType("");
-                setMaxPrice("");
-                setPage(0);
+                setActiveChip("all");
+                setSearchParams(new URLSearchParams());
               }}
               className="btn-outline"
             >
-              Clear filters
+              Show All Rides
             </button>
           }
         />
       ) : (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span className="tabular">
-              Showing <strong className="font-medium text-slate-900 dark:text-slate-100">{data.length}</strong> of{" "}
-              <strong className="font-medium text-slate-900 dark:text-slate-100">{totalCount}</strong> available rides
-            </span>
-            <span>Sorted by route match and departure time</span>
-          </div>
+        <div className="space-y-3">
+          {data.map((ride) => {
+            const isFree = ride.payment_mode === "no_payment" || Number(ride.price_per_seat) === 0;
+            const isWomen = ride.ride_type === "women_friendly";
+            const isBike = ride.vehicle_type === "bike";
 
-          {data.map((ride) => (
-            <div
-              key={ride.ride_id}
-              className="card p-5 transition-colors duration-150 ease-calm hover:border-slate-900/20 dark:hover:border-slate-700"
-            >
-              <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
-                    <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-slate-100 px-2.5 py-1 font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-200">
-                      {ride.vehicle_type === "bike" ? (
-                        <Bike className="h-3.5 w-3.5 stroke-[1.5]" />
-                      ) : (
-                        <Car className="h-3.5 w-3.5 stroke-[1.5]" />
-                      )}
-                      {ride.vehicle_manufacturer} {ride.vehicle_model}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 font-mono tabular">
-                      <Clock className="h-3.5 w-3.5 stroke-[1.5] text-slate-400 dark:text-slate-500" />
-                      {formatDateOnly(ride.departure_at)} · {formatTimeOnly(ride.departure_at)}
-                    </span>
-                    {ride.match_score > 0 && (
-                      <span className="font-mono text-emerald-700 tabular dark:text-emerald-400">
-                        {Math.round(ride.match_score)}% match
-                      </span>
+            const badgeClass = isWomen
+              ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+              : isBike
+              ? "bg-accent-100 text-accent-600 dark:bg-orange-950/60 dark:text-orange-300"
+              : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300";
+
+            const badgeLabel = isWomen
+              ? "Women Friendly"
+              : isBike
+              ? "Bike Ride"
+              : "Regular Ride";
+
+            return (
+              <div
+                key={ride.ride_id}
+                className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-emerald-300 dark:border-slate-800 dark:bg-slate-900"
+              >
+                <div className="flex items-start gap-3">
+                  {/* Driver Avatar */}
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-navy-100 text-sm font-bold text-navy-700 dark:bg-navy-900 dark:text-navy-200">
+                    {ride.provider_avatar ? (
+                      <img
+                        src={ride.provider_avatar}
+                        alt={ride.provider_name}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      ride.provider_name
+                        .split(" ")
+                        .map((p) => p[0])
+                        .join("")
+                        .slice(0, 2)
+                        .toUpperCase()
                     )}
                   </div>
 
-                  {/* Route Signature */}
-                  <div className="space-y-1 border-l border-slate-300 pl-3.5 dark:border-slate-700">
-                    <div className="relative flex items-center gap-2 text-base font-medium text-slate-900 dark:text-slate-100">
-                      <span className="absolute -left-[19px] h-2 w-2 rounded-full bg-emerald-600" />
-                      <span>{ride.origin_name}</span>
-                    </div>
-                    <div className="relative flex items-center gap-2 text-base font-medium text-slate-900 dark:text-slate-100">
-                      <span className="absolute -left-[19px] h-2 w-2 rounded-full bg-navy-700 dark:bg-navy-400" />
-                      <span>{ride.destination_name}</span>
-                    </div>
-                  </div>
+                  {/* Driver Info & Seats Pill */}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1">
+                          <span className="truncate text-[15px] font-bold text-slate-900 dark:text-slate-100">
+                            {ride.provider_name}
+                          </span>
+                          {ride.provider_verified && (
+                            <BadgeCheck className="h-4 w-4 shrink-0 fill-emerald-600 text-white" />
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                          <span className="font-semibold text-slate-700 dark:text-slate-200">
+                            {Number(ride.provider_rating || 0).toFixed(1)}
+                          </span>
+                          <span>({ride.provider_completed_rides} rides)</span>
+                        </div>
+                      </div>
 
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
-                    <span className="flex items-center gap-1.5">
-                      <MapPin className="h-3.5 w-3.5 stroke-[1.5] text-slate-400 dark:text-slate-500" />
-                      {ride.pickup_location}
-                    </span>
-                    <span className="flex items-center gap-1.5 tabular">
-                      <Users className="h-3.5 w-3.5 stroke-[1.5] text-slate-400 dark:text-slate-500" />
-                      {ride.available_seats} seat{ride.available_seats > 1 ? "s" : ""} left
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2.5 pt-1">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                      {ride.provider_name.charAt(0)}
+                      <span className="shrink-0 rounded-full bg-navy-50 px-2.5 py-1 text-[11px] font-semibold text-navy-700 dark:bg-navy-900 dark:text-navy-200">
+                        {ride.available_seats} {ride.available_seats === 1 ? "Seat" : "Seats"} Left
+                      </span>
                     </div>
-                    <span className="text-sm font-medium text-slate-900 dark:text-slate-100">{ride.provider_name}</span>
-                    <VerifiedBadge verified={ride.provider_verified && ride.vehicle_verified} />
-                    <span className="inline-flex items-center gap-1 font-mono text-xs text-slate-500 tabular dark:text-slate-400">
-                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                      {Number(ride.provider_rating || 0).toFixed(1)} · {ride.provider_completed_rides} rides
-                    </span>
+
+                    {/* Vehicle, Date & Route */}
+                    <div className="mt-2.5 space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                      <div className="flex items-center gap-1.5">
+                        {isBike ? (
+                          <Bike className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                        ) : (
+                          <Car className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                        )}
+                        <span className="truncate font-medium">
+                          {ride.vehicle_manufacturer} {ride.vehicle_model}
+                          {ride.vehicle_registration_number ? (
+                            <span className="font-mono"> • {ride.vehicle_registration_number}</span>
+                          ) : null}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                        <span>
+                          {formatDateOnly(ride.departure_at)}, {formatTimeOnly(ride.departure_at)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        <span className="truncate font-medium">
+                          {ride.origin_name} → {ride.destination_name}
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 border-t border-slate-900/[0.06] pt-4 dark:border-slate-800 md:flex-col md:items-end md:border-t-0 md:pt-0">
-                  <div className="text-right">
-                    {ride.payment_mode === "no_payment" || Number(ride.price_per_seat) === 0 ? (
-                      <>
-                        <span className="inline-block rounded-[6px] bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800 ring-1 ring-emerald-700/15 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-500/25">
-                          No payment
-                        </span>
-                        <p className="mt-1 text-lg font-medium text-emerald-700 dark:text-emerald-400">Free ride</p>
-                      </>
-                    ) : (
-                      <>
-                        <p className="font-mono text-2xl font-medium text-slate-900 tabular dark:text-slate-100">
-                          {formatFare(ride.price_per_seat, ride.payment_mode)}
-                        </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">per passenger</p>
-                      </>
-                    )}
+                {/* Bottom Row: Ride Type Badge + Optional Fare + Request to Join CTA */}
+                <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className={cn("rounded-full px-3 py-1 text-[11px] font-semibold", badgeClass)}>
+                      {badgeLabel}
+                    </span>
+                    <span
+                      className={cn(
+                        "rounded-full px-2.5 py-1 text-[11px] font-semibold",
+                        isFree
+                          ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                          : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200",
+                      )}
+                    >
+                      {isFree ? "Free" : formatINR(ride.price_per_seat)}
+                    </span>
                   </div>
-                  <Link to={`/rides/${ride.ride_id}`} className="btn-primary">
-                    View details
+
+                  <Link
+                    to={`/rides/${ride.ride_id}`}
+                    className="shrink-0 rounded-xl bg-navy-700 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-navy-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                  >
+                    Request to Join
                   </Link>
                 </div>
               </div>
-            </div>
-          ))}
-
-          {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-3 pt-4">
-              <button
-                type="button"
-                disabled={page === 0}
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
-                className="btn-outline"
-              >
-                Previous
-              </button>
-              <span className="font-mono text-xs text-slate-600 tabular dark:text-slate-400">
-                Page {page + 1} of {totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={page + 1 >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
-                className="btn-outline"
-              >
-                Next
-              </button>
-            </div>
-          )}
+            );
+          })}
         </div>
       )}
     </div>

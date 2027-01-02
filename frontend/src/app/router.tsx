@@ -1,6 +1,6 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AdminLayout, DashboardLayout, PublicLayout } from "../components/layout/Layout";
-import { PublicOnly, RequireAdmin, RequireAuth } from "./RouteGuards";
+import { FirstVisitSignupGate, PublicOnly, RequireAdmin, RequireAuth } from "./RouteGuards";
 
 // Public pages (9)
 import { HomePage } from "../pages/public/HomePage";
@@ -20,6 +20,7 @@ import { VehiclesPage } from "../pages/user/VehiclesPage";
 import { OfferRidePage } from "../pages/user/OfferRidePage";
 import { PublishedRidesPage } from "../pages/user/PublishedRidesPage";
 import { BookingsPage } from "../pages/user/BookingsPage";
+import { HistoryPage } from "../pages/user/HistoryPage";
 import { MessagesPage } from "../pages/user/MessagesPage";
 import { NotificationsPage } from "../pages/user/NotificationsPage";
 import { ReviewsPage } from "../pages/user/ReviewsPage";
@@ -37,7 +38,10 @@ export const router = createBrowserRouter([
   {
     element: <PublicLayout />,
     children: [
-      { path: "/", element: <HomePage /> },
+      {
+        element: <FirstVisitSignupGate />,
+        children: [{ path: "/", element: <HomePage /> }],
+      },
       { path: "/rides", element: <FindRidePage /> },
       { path: "/rides/:id", element: <RideDetailsPage /> },
       { path: "/how-it-works", element: <HowItWorksPage /> },
@@ -66,6 +70,7 @@ export const router = createBrowserRouter([
           { path: "offer-ride", element: <OfferRidePage /> },
           { path: "my-rides", element: <PublishedRidesPage /> },
           { path: "bookings", element: <BookingsPage /> },
+          { path: "history", element: <HistoryPage /> },
           { path: "messages", element: <MessagesPage /> },
           { path: "notifications", element: <NotificationsPage /> },
           { path: "reviews", element: <ReviewsPage /> },

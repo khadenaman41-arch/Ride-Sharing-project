@@ -227,7 +227,9 @@ export function PublishedRidesPage() {
                   </h2>
                   <p className="text-xs text-slate-600 dark:text-slate-400">
                     Pickup: {r.pickup_location} · {r.available_seats}/{r.total_seats} seats open ·{" "}
-                    {formatINR(r.price_per_seat)}/seat
+                    {r.payment_mode === "no_payment" || Number(r.price_per_seat) === 0
+                      ? "Free (No Payment)"
+                      : `${formatINR(r.price_per_seat)}/seat`}
                   </p>
                 </div>
 
@@ -243,7 +245,10 @@ export function PublishedRidesPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setCancellingId(r.id)}
+                        onClick={() => {
+                          setCancellingId(r.id);
+                          setCancelReason("");
+                        }}
                         className="btn-outline py-1.5 text-xs text-red-600 dark:text-red-400"
                       >
                         <XCircle className="h-3.5 w-3.5" /> Cancel Ride
@@ -264,14 +269,29 @@ export function PublishedRidesPage() {
                   />
                   <button
                     type="button"
-                    onClick={() => cancelMut.mutate({ id: r.id, reason: cancelReason })}
-                    className="btn-accent py-1.5 text-xs"
+                    disabled={cancelMut.isPending}
+                    onClick={() => {
+                      const trimmed = cancelReason.trim();
+                      if (!trimmed) {
+                        toast({
+                          variant: "error",
+                          title: "Reason required",
+                          description: "Please enter a short reason before cancelling.",
+                        });
+                        return;
+                      }
+                      cancelMut.mutate({ id: r.id, reason: trimmed });
+                    }}
+                    className="btn-accent py-1.5 text-xs disabled:opacity-60"
                   >
-                    Confirm Cancel
+                    {cancelMut.isPending ? "Cancelling..." : "Confirm Cancel"}
                   </button>
                   <button
                     type="button"
-                    onClick={() => setCancellingId(null)}
+                    onClick={() => {
+                      setCancellingId(null);
+                      setCancelReason("");
+                    }}
                     className="btn-outline py-1.5 text-xs"
                   >
                     Close

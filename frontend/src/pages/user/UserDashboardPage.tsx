@@ -56,7 +56,8 @@ export function UserDashboardPage() {
             {profile && <StatusPill status={profile.verification_status} />}
           </div>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            {profile?.full_name ?? "Member"} · {profile?.city ?? "Indore"}
+            {profile?.full_name ?? "Member"}
+            {profile?.username ? ` · @${profile.username}` : ""} · {profile?.city ?? "Indore"}
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
@@ -91,7 +92,7 @@ export function UserDashboardPage() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="card p-5">
+        <Link to="/dashboard/my-rides" className="card p-5 transition-colors hover:border-slate-900/20 dark:hover:border-slate-700">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-medium">Active rides</span>
             <Car className="h-4 w-4 stroke-[1.5]" />
@@ -100,9 +101,9 @@ export function UserDashboardPage() {
             {activeRides}
           </p>
           <p className="mt-2 text-xs text-slate-500 tabular dark:text-slate-400">{vehicles.length} vehicle(s) registered</p>
-        </div>
+        </Link>
 
-        <div className="card p-5">
+        <Link to="/dashboard/bookings" className="card p-5 transition-colors hover:border-slate-900/20 dark:hover:border-slate-700">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-medium">Active bookings</span>
             <Ticket className="h-4 w-4 stroke-[1.5]" />
@@ -111,9 +112,9 @@ export function UserDashboardPage() {
             {activeBookings}
           </p>
           <p className="mt-2 text-xs text-slate-500 tabular dark:text-slate-400">{myBookings.length} total booking(s)</p>
-        </div>
+        </Link>
 
-        <div className="card p-5">
+        <Link to="/dashboard/reviews" className="card p-5 transition-colors hover:border-slate-900/20 dark:hover:border-slate-700">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-medium">Trust rating</span>
             <Star className="h-4 w-4 stroke-[1.5]" />
@@ -124,7 +125,7 @@ export function UserDashboardPage() {
           <p className="mt-2 text-xs text-slate-500 tabular dark:text-slate-400">
             {profile?.completed_rides_count ?? 0} completed rides
           </p>
-        </div>
+        </Link>
 
         <div className="card p-5">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">

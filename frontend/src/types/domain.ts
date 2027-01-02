@@ -1,8 +1,17 @@
 export type VerificationStatus = "unverified" | "pending" | "verified" | "rejected";
 export type VehicleType = "bike" | "car";
-export type VehicleDocType = "rc" | "insurance" | "driving_license" | "id_proof";
+export type VehicleDocType =
+  | "rc"
+  | "rc_front"
+  | "rc_back"
+  | "insurance"
+  | "driving_license"
+  | "dl_front"
+  | "dl_back"
+  | "id_proof";
 export type RideStatus = "draft" | "active" | "fully_booked" | "started" | "completed" | "cancelled";
 export type PaymentMode = "expense_share" | "no_payment";
+export type RideType = "regular" | "women_friendly";
 export type BookingStatus = "pending" | "accepted" | "rejected" | "cancelled" | "completed";
 export type AdminRoleType = "super_admin" | "moderator" | "verifier";
 export type ReportStatus = "open" | "under_review" | "resolved" | "dismissed";
@@ -10,6 +19,7 @@ export type ReportTargetType = "user" | "ride" | "booking" | "message";
 
 export interface Profile {
   id: string;
+  username: string | null;
   full_name: string;
   avatar_url: string | null;
   email: string;
@@ -108,6 +118,7 @@ export interface Ride {
   available_seats: number;
   price_per_seat: number;
   payment_mode: PaymentMode;
+  ride_type: RideType;
   luggage_policy: string;
   instructions: string | null;
   helmet_provided: boolean;
@@ -130,6 +141,7 @@ export interface MatchedRideCard {
   provider_completed_rides: number;
   vehicle_id: string;
   vehicle_type: VehicleType;
+  vehicle_registration_number: string;
   vehicle_manufacturer: string;
   vehicle_model: string;
   vehicle_verified: boolean;
@@ -141,6 +153,7 @@ export interface MatchedRideCard {
   total_seats: number;
   price_per_seat: number;
   payment_mode: PaymentMode;
+  ride_type: RideType;
   luggage_policy: string;
   helmet_provided: boolean;
   origin_distance_km: number;

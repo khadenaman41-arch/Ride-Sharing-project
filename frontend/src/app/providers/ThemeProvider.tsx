@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 export type ThemePreference = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
 
-const STORAGE_KEY = "safarsaathi-theme";
+const STORAGE_KEY = "routelink-theme";
 
 interface ThemeContextValue {
   theme: ThemePreference;
@@ -29,7 +29,7 @@ function getInitialTheme(): ThemePreference {
   } catch {
     // Ignore storage read errors in restricted contexts
   }
-  return "system";
+  return "light";
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
